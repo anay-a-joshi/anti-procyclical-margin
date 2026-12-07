@@ -28,7 +28,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16
 a{color:var(--cyan);text-decoration:none}
 a:hover{color:var(--green)}
 code,.mono{font-family:var(--mono)}
-#bg3d{position:fixed;inset:0;z-index:0;pointer-events:none}
+#bg3d{position:fixed;top:0;left:0;width:100vw;height:100vh;display:block;z-index:0;pointer-events:none}
 .glow{position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(120px);opacity:.22}
 .glow.g1{width:640px;height:640px;background:var(--green);left:-260px;bottom:-280px}
 .glow.g2{width:700px;height:700px;background:var(--violet);right:-300px;top:-320px}
@@ -473,6 +473,26 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
 
   <section>
     <div class="wrap">
+      <div class="kicker">Derived by hand</div>
+      <h2>From the reflection principle to the haircut, step by step</h2>
+      <p class="lead">I worked the whole derivation out on paper, because in my opinion a formula I can't derive is a formula I can't defend. Here is the page, and the 4 steps it walks through...</p>
+      <div class="grid g2" style="margin-top:28px;align-items:start">
+        <a href="assets/derivation.jpg" target="_blank" rel="noopener" class="card hover" style="padding:12px;display:block">
+          <img src="assets/derivation.jpg" alt="Anay's handwritten derivation of the PLIMSOLL haircut: reflection principle, log-price drawdown, safety buffer h, and max LTV and haircut" style="width:100%;height:auto;border-radius:12px;display:block" loading="lazy">
+          <span class="note" style="display:block;text-align:center;margin-top:8px">Click to open full size ↗</span>
+        </a>
+        <div class="grid" style="gap:14px">
+          <div class="card"><div class="badge c-green">1</div><h3 class="c-green">Standard reflection principle</h3><p class="muted">For standard Brownian motion with running maximum \(M_t\): \(\mathbb{P}(M_t \ge a) = 2\,\mathbb{P}(B_t \ge a) = 2\big(1-\Phi(a/\sqrt{t})\big)\). Setting that equal to \(\varepsilon\) gives \(a = \sqrt{t}\,\Phi^{-1}(1-\varepsilon/2)\)...</p></div>
+          <div class="card"><div class="badge c-cyan">2</div><h3 class="c-cyan">Log-price drawdown</h3><p class="muted">Let \(\ln S_t - \ln S_0 = \sigma B_t\). By symmetry, the chance of hitting \(-h\) before time \(T\) is \(\mathbb{P}\big(\min_{t\le T}[\ln S_t-\ln S_0]\le -h\big) = 2\,\Phi\big(-h/\sigma\sqrt{T}\big)\)...</p></div>
+          <div class="card"><div class="badge c-violet">3</div><h3 class="c-violet">Safety buffer h</h3><p class="muted">Set it equal to \(\varepsilon\) and use \(\Phi(-z) = 1-\Phi(z)\): \(\Phi\big(h/\sigma\sqrt{T}\big) = 1-\varepsilon/2\), so \(h = \Phi^{-1}(1-\varepsilon/2)\,\sigma\sqrt{T}\)...</p></div>
+          <div class="card lit"><div class="badge c-amber">4</div><h3 class="c-amber">Max LTV and haircut</h3><p class="muted">At the buffer, \(\ln(S_t/S_0) = -h\), so \(S_t/S_0 = e^{-h}\). That gives max LTV \(= e^{-h}\) and min haircut \(= 1-e^{-h}\), and max LTV + min haircut = 100%...</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
       <div class="kicker">Try it</div>
       <h2>Haircut calculator</h2>
       <p class="lead">Move the sliders. This runs the same formula the <code>requiredHaircut()</code> function will compute on-chain...</p>
@@ -627,7 +647,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
     <div class="wrap">
       <div class="kicker">Presented December 7, 2026 · MGT 4074</div>
       <h2>The presentation</h2>
-      <p class="lead" style="max-width:none">6 minutes, 11 slides, 3 backup slides for Q&amp;A. Use <span class="kbd">←</span><span class="kbd">→</span> to move between slides and <span class="kbd">F</span> for fullscreen...</p>
+      <p class="lead" style="max-width:none">6 minutes, 12 slides, 3 backup slides for Q&amp;A. Use <span class="kbd">←</span><span class="kbd">→</span> to move between slides and <span class="kbd">F</span> for fullscreen...</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
         <a class="btn primary" href="assets/Plimsoll_Slides.pdf" target="_blank" rel="noopener">Open PDF ↗</a>
         <a class="btn" href="assets/Plimsoll_Slides.pptx" download>Download PowerPoint</a>
@@ -641,14 +661,14 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       <div class="progress"><div id="deckProgress"></div></div>
       <div class="deckctl">
         <button class="btn sm" id="deckPrev">← Previous</button>
-        <span class="counter" id="deckCounter">1 / 15</span>
+        <span class="counter" id="deckCounter">1 / 16</span>
         <button class="btn sm primary" id="deckNext">Next →</button>
         <div class="dots" id="deckDots" role="tablist" aria-label="Go to slide"></div>
         <span class="spacer"></span>
         <button class="btn sm" id="deckFull">⛶ Fullscreen</button>
       </div>
       <h3 style="margin:56px 0 6px">Full deck as PDF</h3>
-      <p class="muted" style="margin-bottom:20px">Scroll through all 15 slides in 1 place...</p>
+      <p class="muted" style="margin-bottom:20px">Scroll through all 16 slides in 1 place...</p>
       <div class="slideframe"><iframe src="assets/Plimsoll_Slides.pdf#view=FitH" title="PLIMSOLL presentation slides (PDF)"></iframe></div>
       <p class="note">If the viewer doesn't load on your device, use "Open PDF".</p>
     </div>
@@ -955,8 +975,8 @@ function chOracleFix() {
 // Slide viewer: arrow keys, F for fullscreen, click or swipe to move
 // --------------------------------------------------------------------------
 (function buildSlideViewer() {
-  const SLIDE_COUNT = 15;
-  const SLIDE_TITLES = ["Title", "The Pressing Need", "The Innovation", "The 15 Functions", "The Math", "Evidence 1: Monte Carlo", "Evidence 2: Real Data", "Evidence 3: The October 10 Test", "The Research Question", "The Economics", "Where It Stands", "Backup: Weekends", "Backup: The Fix", "Backup: Assumptions", "Thank You"];
+  const SLIDE_COUNT = 16;
+  const SLIDE_TITLES = ["Title", "The Pressing Need", "The Innovation", "The 15 Functions", "The Math", "The Derivation, by Hand", "Evidence 1: Monte Carlo", "Evidence 2: Real Data", "Evidence 3: The October 10 Test", "The Research Question", "The Economics", "Where It Stands", "Backup: Weekends", "Backup: The Fix", "Backup: Assumptions", "Thank You"];
   const deckFrame = document.getElementById("deck");
   const slideImages = [];
   for (let slideIndex = 0; slideIndex < SLIDE_COUNT; slideIndex++) {
