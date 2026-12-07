@@ -1,0 +1,7 @@
+.env
+node_modules/
+out/
+cache/
+build/
+__pycache__/
+.DS_Store

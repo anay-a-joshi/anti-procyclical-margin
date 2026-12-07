@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLIMSOLL · Margin That Doesn't Panic</title>
+<meta name="description" content="PLIMSOLL: a transparent, crash-resistant margin and settlement engine for 24/7 tokenized markets. MGT 4074 final project by Anay A. Joshi, Georgia Tech.">
+<meta property="og:title" content="PLIMSOLL · Margin That Doesn't Panic">
+<meta property="og:description" content="Probability-calibrated, anti-procyclical margin, a median-of-3 oracle, cure windows with partial Dutch auctions, and atomic DvP settlement on Ethereum Sepolia.">
+<link rel="icon" type="image/png" href="assets/plimsoll-mark.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.18/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.18/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.18/500.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* So, the whole look lives in these variables: dark base, one neon green that dominates, two supporting neons */
+:root{
+  --bg:#07080D; --bg2:#0B0D14; --surface:#11131C; --surface2:#171A26; --border:#232838;
+  --text:#F2F4F8; --muted:#8B93A7; --green:#00F0A0; --pink:#FF3D81; --cyan:#22D3EE; --violet:#9B6BFF; --amber:#FFB547;
+  --radius:18px; --maxw:1180px;
+  --head:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--cyan);text-decoration:none}
+a:hover{color:var(--green)}
+code,.mono{font-family:var(--mono)}
+#bg3d{position:fixed;inset:0;z-index:0;pointer-events:none}
+.glow{position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(120px);opacity:.22}
+.glow.g1{width:640px;height:640px;background:var(--green);left:-260px;bottom:-280px}
+.glow.g2{width:700px;height:700px;background:var(--violet);right:-300px;top:-320px}
+main,header,footer{position:relative;z-index:2}
+
+/* Now the sticky glass nav with tabs */
+header{position:sticky;top:0;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(7,8,13,.72);border-bottom:1px solid var(--border);z-index:50}
+.nav{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:22px;padding:14px 24px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;letter-spacing:.18em;font-size:17px;color:var(--text);white-space:nowrap}
+.brand img{width:30px;height:30px;filter:drop-shadow(0 0 8px rgba(0,240,160,.7))}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font-family:var(--head);font-weight:500;font-size:14.5px;color:var(--muted);padding:8px 14px;border-radius:999px;border:1px solid transparent;white-space:nowrap;cursor:pointer;background:none;transition:.2s}
+.tab:hover{color:var(--text);background:var(--surface)}
+.tab.active{color:var(--bg);background:var(--green);box-shadow:0 0 22px rgba(0,240,160,.45)}
+.tab .soon{font-size:10px;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(255,181,71,.15);color:var(--amber);border:1px solid rgba(255,181,71,.4)}
+.tab.active .soon{background:rgba(7,8,13,.2);color:var(--bg);border-color:rgba(7,8,13,.3)}
+.gh{font-family:var(--head);font-size:14px;padding:8px 16px;border:1px solid var(--border);border-radius:999px;color:var(--text);white-space:nowrap}
+.gh:hover{border-color:var(--green);color:var(--green)}
+
+/* Sections and shared pieces */
+.page{display:none;animation:fade .45s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+section{padding:72px 0}
+.kicker{font-family:var(--head);font-weight:700;font-size:13px;letter-spacing:.28em;color:var(--cyan);text-transform:uppercase;margin-bottom:12px}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.12}
+h2{font-size:clamp(30px,4vw,44px);margin-bottom:18px}
+h3{font-size:21px;margin-bottom:8px}
+.lead{font-size:19px;color:#C9CFDC;max-width:820px}
+.muted{color:var(--muted)}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:980px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){.g2,.g3,.g4{grid-template-columns:1fr}.nav{gap:12px}.gh{display:none}}
+.card{background:linear-gradient(180deg,rgba(23,26,38,.82),rgba(17,19,28,.82));border:1px solid var(--border);border-radius:var(--radius);padding:26px;position:relative;transition:transform .25s,border-color .25s,box-shadow .25s;backdrop-filter:blur(6px)}
+.card.hover:hover{transform:translateY(-4px);border-color:rgba(0,240,160,.5);box-shadow:0 18px 50px -20px rgba(0,240,160,.35)}
+.card.lit{border-color:rgba(0,240,160,.55);box-shadow:0 0 0 1px rgba(0,240,160,.12),0 20px 60px -30px rgba(0,240,160,.5)}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;font-family:var(--head);font-weight:700;font-size:15px;margin-bottom:14px;border:1.5px solid currentColor;background:color-mix(in srgb,currentColor 12%,transparent)}
+.pill{display:inline-block;font-family:var(--head);font-size:12px;font-weight:700;letter-spacing:.08em;padding:4px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+.pill.ok{color:var(--green);border-color:rgba(0,240,160,.45);background:rgba(0,240,160,.08)}
+.pill.wip{color:var(--amber);border-color:rgba(255,181,71,.45);background:rgba(255,181,71,.08)}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;font-size:15px;padding:13px 22px;border-radius:999px;border:1px solid var(--border);color:var(--text);background:var(--surface);cursor:pointer;transition:.2s}
+.btn.primary{background:var(--green);color:var(--bg);border-color:var(--green);box-shadow:0 0 30px rgba(0,240,160,.45)}
+.btn.primary:hover{color:var(--bg);box-shadow:0 0 44px rgba(0,240,160,.7)}
+.btn:hover{border-color:var(--green)}
+.c-green{color:var(--green)}.c-pink{color:var(--pink)}.c-cyan{color:var(--cyan)}.c-violet{color:var(--violet)}.c-amber{color:var(--amber)}
+
+/* Hero */
+.hero{min-height:calc(100vh - 64px);display:flex;align-items:center;padding:60px 0}
+.hero h1{font-size:clamp(56px,10vw,128px);letter-spacing:.08em;line-height:1;margin:10px 0 14px;text-shadow:0 0 40px rgba(0,240,160,.25)}
+.hero .lead{max-width:640px}
+.hero .tag{font-family:var(--head);font-weight:700;font-size:clamp(24px,3.4vw,40px);color:var(--green);margin-bottom:18px}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{border-left:1px solid var(--border);padding-left:18px}
+.stat b{display:block;font-family:var(--head);font-size:clamp(30px,4vw,44px);line-height:1.1}
+.stat span{font-size:13.5px;color:var(--muted)}
+.ticker{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:rgba(11,13,20,.7);white-space:nowrap}
+.ticker .run{display:inline-block;padding:12px 0;animation:tick 40s linear infinite;font-family:var(--mono);font-size:13.5px;color:var(--muted)}
+.ticker .run span{margin:0 26px}.ticker .run b{color:var(--green);font-weight:500}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* Crisis cards */
+.year{font-family:var(--head);font-weight:700;font-size:38px;line-height:1}
+.tagline{font-family:var(--head);font-size:12px;letter-spacing:.16em;color:var(--muted);margin:8px 0 12px;text-transform:uppercase}
+.lesson{margin-top:14px;font-style:italic;font-size:14.5px}
+.punch{margin-top:26px;padding:26px 30px;font-size:20px;font-family:var(--head)}
+
+/* Function explorer */
+.contracts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:980px){.contracts{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.contracts{grid-template-columns:1fr}}
+.fn{border-top:1px solid var(--border);padding:12px 0}
+.fn:first-of-type{border-top:none}
+.fn code{font-size:13.5px;font-weight:500;display:block;margin-bottom:3px;word-break:break-word}
+.fn p{font-size:13.5px;color:#C2C8D6;line-height:1.45}
+.sig{font-size:11.5px;color:var(--muted);font-family:var(--mono);display:block;margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{font-family:var(--head);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+td:first-child{white-space:nowrap}
+#lossTable td:first-child{white-space:normal}
+.tablewrap{overflow-x:auto}
+
+/* Architecture SVG */
+.arch svg{width:100%;height:auto;display:block}
+
+/* Math */
+.formula{font-size:22px;padding:22px 0;overflow-x:auto}
+.calc label{display:block;font-size:14px;color:var(--muted);margin:16px 0 6px}
+.calc label b{color:var(--text);font-family:var(--mono);font-weight:500;float:right}
+input[type=range]{width:100%;accent-color:var(--green)}
+.readout{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.readout div{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:16px}
+.readout b{display:block;font-family:var(--head);font-size:30px}
+.readout span{font-size:13px;color:var(--muted)}
+
+/* Charts */
+.chartbox{position:relative;height:380px}
+.chartbox.tall{height:440px}
+.note{font-size:13px;color:var(--muted);font-style:italic;margin-top:10px}
+.bigstat b{font-family:var(--head);font-size:40px;display:block;line-height:1.1}
+
+/* Coming soon */
+.soonhero{min-height:72vh;display:flex;align-items:center;text-align:center}
+.soonhero h2{font-size:clamp(40px,6.5vw,76px);margin:12px 0}
+.count{display:flex;justify-content:center;gap:16px;margin:34px 0;flex-wrap:wrap}
+.count div{min-width:110px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 10px}
+.count b{display:block;font-family:var(--head);font-size:48px;color:var(--green);text-shadow:0 0 24px rgba(0,240,160,.5);line-height:1}
+.count span{font-size:12px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+.scan{position:relative;overflow:hidden}
+.scan::after{content:"";position:absolute;left:0;right:0;height:120px;top:-120px;background:linear-gradient(180deg,transparent,rgba(0,240,160,.08),transparent);animation:scan 4s linear infinite}
+@keyframes scan{to{top:110%}}
+.toc li{list-style:none;padding:14px 0;border-bottom:1px solid var(--border);display:flex;gap:16px;align-items:baseline}
+.toc li b{font-family:var(--mono);color:var(--green);min-width:34px}
+
+/* Slides */
+.slideframe{width:100%;aspect-ratio:16/9;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg2);overflow:hidden}
+.slideframe iframe,.slideframe object{width:100%;height:100%;border:0}
+
+/* Code */
+pre{background:#05060A;border:1px solid var(--border);border-radius:14px;padding:20px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.6;color:#C9CFDC}
+pre .k{color:var(--green)}pre .c{color:var(--muted)}pre .s{color:var(--amber)}
+.check li{list-style:none;padding:10px 0;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:flex-start}
+.check li .pill{flex-shrink:0;margin-top:2px;min-width:94px;text-align:center}
+
+footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted);font-size:14px;background:rgba(7,8,13,.85)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.ticker .run,.scan::after{animation:none}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="bg3d" aria-hidden="true"></canvas>
+<div class="glow g1"></div><div class="glow g2"></div>
+
+<header>
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#overview" data-tab="overview"><img src="assets/plimsoll-mark.png" alt="">PLIMSOLL</a>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="system">System</button>
+      <button class="tab" data-tab="math">The Math</button>
+      <button class="tab" data-tab="research">Research</button>
+      <button class="tab" data-tab="slides">Slides</button>
+      <button class="tab" data-tab="demo">Demo<span class="soon">12/16</span></button>
+      <button class="tab" data-tab="report">Report<span class="soon">12/16</span></button>
+      <button class="tab" data-tab="code">Code</button>
+    </div>
+    <a class="gh" href="https://github.com/anay-a-joshi/anti-procyclical-margin" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+
+<main>
+<!-- ======================================================================
+     OVERVIEW
+     ====================================================================== -->
+<div class="page active" id="overview">
+  <section class="hero">
+    <div class="wrap">
+      <div class="kicker">MGT 4074 · Fintech &amp; Crypto Tokens · Option 1: Smart Contract</div>
+      <h1>PLIMSOLL</h1>
+      <div class="tag">Margin That Doesn't Panic.</div>
+      <p class="lead">A transparent, crash-resistant margin and settlement engine for 24/7 tokenized markets. I integrate four mechanisms into one testable system on Ethereum Sepolia: probability-calibrated anti-procyclical haircuts, a manipulation-resistant oracle, cure windows with partial Dutch auctions, and atomic delivery-versus-payment.</p>
+      <div class="cta">
+        <button class="btn primary" data-tab="research">See the results →</button>
+        <button class="btn" data-tab="system">Explore the 15 functions</button>
+        <button class="btn" data-tab="slides">View slides</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b class="c-green" data-count="15">15</b><span>interoperable functions across 4 core contracts</span></div>
+        <div class="stat"><b class="c-cyan" data-count="79" data-suffix="%">79%</b><span>fewer unnecessary liquidations in an oracle-attack replay</span></div>
+        <div class="stat"><b class="c-violet">0.949%</b><span>simulated breach vs. 0.948% predicted: the formula holds</span></div>
+        <div class="stat"><b class="c-amber">$0</b><span>total cost: free testnet, free data, free hosting</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div class="run" id="tickerRun"></div></div>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">The pressing need</div>
+      <h2>Every recent blow-up was a margin failure.</h2>
+      <p class="lead">Margin rules decide when a leveraged position must post more collateral or be sold. When those rules are opaque, procyclical, or fed bad prices, a price shock turns into forced selling, which causes more price shock.</p>
+      <div class="grid g3" style="margin-top:34px">
+        <div class="card hover reveal">
+          <div class="year c-pink">2021</div>
+          <div class="tagline">TradFi · Robinhood / GameStop</div>
+          <p>Robinhood's clearinghouse deposit requirement rose from <b>$124M to $3.7B</b> in one week. With about $696M on hand, it halted buying of volatile stocks.</p>
+          <p class="lesson c-pink">Lesson: opaque, discretionary margin that jumps overnight.</p>
+        </div>
+        <div class="card hover reveal">
+          <div class="year c-amber">2022</div>
+          <div class="tagline">TradFi · UK gilts / LDI</div>
+          <p>Margin calls forced pension funds to sell gilts. Selling pushed yields higher, which triggered more calls, until the <b>Bank of England</b> stepped in.</p>
+          <p class="lesson c-amber">Lesson: procyclical margin turns a shock into a spiral.</p>
+        </div>
+        <div class="card hover reveal">
+          <div class="year c-violet">Oct 10, 2025</div>
+          <div class="tagline">Crypto · Record liquidation</div>
+          <p>Over <b>$19B</b> of leveraged positions liquidated in about a day across 1.6M+ accounts. A single-venue oracle priced USDe as low as $0.65 and <b>amplified</b> the cascade.</p>
+          <p class="lesson c-violet">Lesson: transparent and instant, but fragile.</p>
+        </div>
+      </div>
+      <div class="card lit punch reveal">TradFi margin is opaque and slow. Crypto margin is transparent and fast, but fragile. <span class="c-green">PLIMSOLL keeps the lessons of both.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">The innovation</div>
+      <h2>Four mechanisms. One testable system.</h2>
+      <p class="lead">None of these mechanisms is entirely new on its own. My contribution is integrating them into one unified margin-management system and measuring whether it works.</p>
+      <div class="grid g2" style="margin-top:34px">
+        <div class="card hover reveal"><div class="badge c-green">01</div><h3 class="c-green">Probability-calibrated, anti-procyclical haircut</h3><p class="muted">Set from a first-passage (reflection principle) bound so collateral covers the loan with probability 1 − ε through the cure window and auction. A volatility floor and a speed limit keep it from spiking in a crisis.</p></div>
+        <div class="card hover reveal"><div class="badge c-cyan">02</div><h3 class="c-cyan">Multi-source median oracle</h3><p class="muted">Chainlink feed, an EIP-712 signed feed, and an on-chain TWAP. Outliers beyond a deviation threshold are dropped, stale sources are ignored, and a circuit breaker trips if fewer than two agree.</p></div>
+        <div class="card hover reveal"><div class="badge c-violet">03</div><h3 class="c-violet">Cure window, then partial Dutch auction</h3><p class="muted">A margin call starts a cure window so borrowers can top up first. If it isn't cured, I auction only enough collateral to restore health, never below a reserve price. No auto-deleveraging of other users.</p></div>
+        <div class="card hover reveal"><div class="badge c-amber">04</div><h3 class="c-amber">Atomic DvP settlement, 24/7</h3><p class="muted">Tokenized Treasury notes and crypto collateral against Circle testnet USDC. Cash and collateral move in one transaction or not at all, on weekends too.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="grid g2" style="align-items:center">
+        <div class="reveal">
+          <div class="kicker">Why blockchain</div>
+          <h2>It plays to what a shared ledger does best.</h2>
+          <p class="lead">Repo and margin in traditional finance run on bank rails with cutoffs, settlement fails and rules nobody outside can see. A smart contract fixes exactly those three things.</p>
+        </div>
+        <div class="grid" style="gap:14px">
+          <div class="card hover reveal"><h3 class="c-green">Atomic delivery-versus-payment</h3><p class="muted">No settlement risk: neither side ever holds both the cash and the collateral.</p></div>
+          <div class="card hover reveal"><h3 class="c-cyan">24/7 settlement</h3><p class="muted">Collateral can be posted, cured and released on a Saturday night.</p></div>
+          <div class="card hover reveal"><h3 class="c-violet">A rule anyone can verify</h3><p class="muted">The haircut formula is in the contract. Anyone can recompute it from public state.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="card lit reveal" style="padding:40px">
+        <div class="kicker">Research question</div>
+        <h2 style="font-size:clamp(24px,3vw,34px)">Can my system reduce unnecessary forced liquidations during market stress without increasing lender losses or imposing excessive borrowing costs?</h2>
+        <p class="lead" style="margin-top:14px">I measure all three against a naive margin vault, replaying 2020-, 2022- and 2025-style stress episodes. <b class="c-green">My answer so far: mostly yes</b>, at a price I state openly. <a href="#research" data-tab="research">See the evidence →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">Why now</div>
+      <h2>Tokenized collateral is already institutional scale.</h2>
+      <div class="grid g3" style="margin-top:30px">
+        <div class="card reveal bigstat"><b class="c-green">$351B / day</b><p class="muted">Average tokenized repo on Broadridge's Distributed Ledger Repo platform, August 2026.</p></div>
+        <div class="card reveal bigstat"><b class="c-cyan">$300B+</b><p class="muted">Intraday repo facilitated by J.P. Morgan's Kinexys Digital Assets.</p></div>
+        <div class="card reveal bigstat"><b class="c-violet">Dec 31, 2026</b><p class="muted">SEC Treasury clearing mandate for eligible cash trades; eligible repo follows on June 30, 2027.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================================
+     SYSTEM
+     ====================================================================== -->
+<div class="page" id="system">
+  <section>
+    <div class="wrap">
+      <div class="kicker">Architecture</div>
+      <h2>The contracts hold the money and enforce the rules.</h2>
+      <p class="lead">Everything off-chain (keeper bot, research, simulation, web app) can be wrong or offline without anyone losing funds. The keeper only triggers actions the contract already permits.</p>
+      <div class="card arch" style="margin-top:30px">
+        <svg viewBox="0 0 1100 520" role="img" aria-label="PLIMSOLL architecture: Engine, Margin, Oracle and Liquidator contracts on Sepolia, fed by three price sources and driven by an off-chain keeper and web app">
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8B93A7"/></marker>
+            <filter id="gl"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <rect x="20" y="20" width="1060" height="330" rx="18" fill="none" stroke="#232838" stroke-dasharray="6 6"/>
+          <text x="40" y="50" fill="#22D3EE" font-family="Space Grotesk" font-size="14" font-weight="700" letter-spacing="3">ETHEREUM SEPOLIA TESTNET</text>
+          <g font-family="Space Grotesk">
+            <rect x="50" y="80" width="230" height="110" rx="14" fill="#11131C" stroke="#00F0A0" stroke-width="1.6" filter="url(#gl)"/>
+            <text x="70" y="112" fill="#00F0A0" font-size="20" font-weight="700">Engine</text>
+            <text x="70" y="138" fill="#C2C8D6" font-size="13" font-family="JetBrains Mono">openRepo · closeRepo</text>
+            <text x="70" y="158" fill="#C2C8D6" font-size="13" font-family="JetBrains Mono">substituteCollateral</text>
+            <text x="70" y="178" fill="#8B93A7" font-size="12">atomic DvP escrow</text>
+            <rect x="330" y="80" width="230" height="110" rx="14" fill="#11131C" stroke="#22D3EE" stroke-width="1.6"/>
+            <text x="350" y="112" fill="#22D3EE" font-size="20" font-weight="700">Margin</text>
+            <text x="350" y="138" fill="#C2C8D6" font-size="13" font-family="JetBrains Mono">requiredHaircut</text>
+            <text x="350" y="158" fill="#C2C8D6" font-size="13" font-family="JetBrains Mono">updateVol</text>
+            <text x="350" y="178" fill="#8B93A7" font-size="12">h = z·σ_eff·√T</text>
+            <rect x="610" y="80" width="230" height="110" rx="14" fill="#11131C" stroke="#9B6BFF" stroke-width="1.6"/>
+            <text x="630" y="112" fill="#9B6BFF" font-size="20" font-weight="700">Oracle</text>
+            <text x="630" y="138" fill="#C2C8D6" font-size="13" font-family="JetBrains Mono">getPrice · oracleStatus</text>
+            <text x="630" y="158" fill="#C2C8D6" font-size="13" font-family="JetBrains Mono">pushSignedPrice</text>
+            <text x="630" y="178" fill="#8B93A7" font-size="12">median of 3 + breaker</text>
+            <rect x="50" y="225" width="510" height="100" rx="14" fill="#11131C" stroke="#FFB547" stroke-width="1.6"/>
+            <text x="70" y="257" fill="#FFB547" font-size="20" font-weight="700">Liquidator</text>
+            <text x="70" y="284" fill="#C2C8D6" font-size="13" font-family="JetBrains Mono">marginCall → cure → liquidate → bid</text>
+            <text x="70" y="306" fill="#8B93A7" font-size="12">cure window, partial Dutch auction with reserve, no ADL</text>
+            <rect x="610" y="225" width="440" height="100" rx="14" fill="#0B0D14" stroke="#232838"/>
+            <text x="630" y="257" fill="#F2F4F8" font-size="17" font-weight="700">Tokens &amp; baseline</text>
+            <text x="630" y="282" fill="#C2C8D6" font-size="13">kTNOTE (ERC-20) · mock WETH · testnet USDC</text>
+            <text x="630" y="304" fill="#FF3D81" font-size="13">NaiveVault: same interface, naive rules</text>
+            <rect x="880" y="80" width="170" height="110" rx="14" fill="#0B0D14" stroke="#232838"/>
+            <text x="898" y="110" fill="#F2F4F8" font-size="15" font-weight="700">Price sources</text>
+            <text x="898" y="134" fill="#C2C8D6" font-size="12.5">Chainlink ETH/USD</text>
+            <text x="898" y="154" fill="#C2C8D6" font-size="12.5">EIP-712 signed feed</text>
+            <text x="898" y="174" fill="#FF3D81" font-size="12.5">Thin-pool TWAP</text>
+          </g>
+          <g stroke="#8B93A7" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+            <path d="M280 135 H325"/><path d="M560 135 H605"/><path d="M880 135 H845"/>
+            <path d="M305 225 V195"/><path d="M445 225 V195"/><path d="M725 190 V200 H520 V220"/>
+          </g>
+          <g font-family="Space Grotesk">
+            <rect x="50" y="395" width="240" height="95" rx="14" fill="#11131C" stroke="#232838"/>
+            <text x="70" y="427" fill="#F2F4F8" font-size="16" font-weight="700">Keeper bot</text><text x="70" y="452" fill="#8B93A7" font-size="12.5">Python · web3.py</text><text x="70" y="472" fill="#8B93A7" font-size="12.5">signs prices, calls marginCall</text>
+            <rect x="315" y="395" width="240" height="95" rx="14" fill="#11131C" stroke="#232838"/>
+            <text x="335" y="427" fill="#F2F4F8" font-size="16" font-weight="700">Web dashboard</text><text x="335" y="452" fill="#8B93A7" font-size="12.5">Next.js · TypeScript · wagmi</text><text x="335" y="472" fill="#8B93A7" font-size="12.5">MetaMask, risk monitor, replay</text>
+            <rect x="580" y="395" width="240" height="95" rx="14" fill="#11131C" stroke="#232838"/>
+            <text x="600" y="427" fill="#F2F4F8" font-size="16" font-weight="700">Monte Carlo engine</text><text x="600" y="452" fill="#8B93A7" font-size="12.5">C++17 · multithreaded</text><text x="600" y="472" fill="#8B93A7" font-size="12.5">calibrates the vol floor</text>
+            <rect x="845" y="395" width="205" height="95" rx="14" fill="#11131C" stroke="#232838"/>
+            <text x="865" y="427" fill="#F2F4F8" font-size="16" font-weight="700">Research</text><text x="865" y="452" fill="#8B93A7" font-size="12.5">Python · pandas</text><text x="865" y="472" fill="#8B93A7" font-size="12.5">stress replay, data</text>
+          </g>
+          <g stroke="#8B93A7" stroke-width="1.5" fill="none" stroke-dasharray="4 4" marker-end="url(#ar)">
+            <path d="M170 395 V330"/><path d="M435 395 V330"/><path d="M700 395 V360 H400 V194"/>
+          </g>
+          <text x="40" y="378" fill="#8B93A7" font-family="Space Grotesk" font-size="12" letter-spacing="3">OFF-CHAIN · CAN FAIL WITHOUT LOSING FUNDS</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">The smart contract</div>
+      <h2>15 interoperable functions across 4 core contracts.</h2>
+      <p class="lead">The course requires at least 2N interoperable functions, where N is the group size. I work alone, so N = 1 and the requirement is 2. The interface below is fixed; implementation, tests and deployment to Sepolia ship with the final submission on <b class="c-green">December 16</b>.</p>
+      <div class="contracts" id="contracts" style="margin-top:30px"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="grid g2">
+        <div class="reveal">
+          <div class="kicker">Low gas by design</div>
+          <h2>Constant-time, packed, indexer-free.</h2>
+          <div class="grid" style="gap:14px;margin-top:20px">
+            <div class="card"><h3 class="c-green">O(1) everywhere</h3><p class="muted">No loops over users or positions. Keepers batch work off-chain.</p></div>
+            <div class="card"><h3 class="c-cyan">One storage slot per asset</h3><p class="muted">σ², last update and flags packed into a single 256-bit slot; each repo in 2 to 3 slots.</p></div>
+            <div class="card"><h3 class="c-violet">Cheap math</h3><p class="muted">z = Φ⁻¹(1 − ε/2) precomputed, one fixed-point square root, 1 − e⁻ʰ ≈ h − h²/2 for small h.</p></div>
+            <div class="card"><h3 class="c-amber">Custom errors and events</h3><p class="muted">No revert strings. Events feed the dashboard directly, so no paid indexer.</p></div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="kicker">Safety</div>
+          <h2>Invariants I will prove with tests.</h2>
+          <ul class="check" style="margin-top:20px">
+            <li><span class="pill">invariant</span><span>Neither side of a repo ever holds both the cash and the collateral (atomic DvP).</span></li>
+            <li><span class="pill">invariant</span><span>Escrowed collateral always equals the sum over open repos.</span></li>
+            <li><span class="pill">invariant</span><span>A Healthy repo satisfies collateral × (1 − haircut) ≥ debt at its last check.</span></li>
+            <li><span class="pill">invariant</span><span>The circuit breaker never blocks repayment or adding collateral.</span></li>
+            <li><span class="pill">invariant</span><span>An auction never sells below its reserve price.</span></li>
+            <li><span class="pill">tooling</span><span>Foundry unit, fuzz and invariant tests · Slither static analysis · forge gas snapshots.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">Tech stack</div>
+      <h2>Four languages, each with one clear job. All free.</h2>
+      <div class="grid g4" style="margin-top:30px">
+        <div class="card hover reveal"><h3 class="c-green">Solidity</h3><p class="muted">Solidity 0.8 · Foundry · OpenZeppelin · Solady · EIP-712 · ERC-20 / ERC-4626</p><p style="margin-top:10px;font-size:14px">Contracts, tests, gas</p></div>
+        <div class="card hover reveal"><h3 class="c-cyan">Python</h3><p class="muted">pandas · NumPy · SciPy · web3.py</p><p style="margin-top:10px;font-size:14px">Research, stress replay, keeper bot, attack script</p></div>
+        <div class="card hover reveal"><h3 class="c-violet">C++17</h3><p class="muted">CMake · std::thread · PCG / mt19937_64</p><p style="margin-top:10px;font-size:14px">Monte Carlo: GBM, Merton, Heston, cascade sim</p></div>
+        <div class="card hover reveal"><h3 class="c-amber">TypeScript</h3><p class="muted">Next.js · Tailwind · wagmi · viem · Recharts</p><p style="margin-top:10px;font-size:14px">Wallet-connected dashboard on Vercel</p></div>
+      </div>
+      <p class="note">Infrastructure: Ethereum Sepolia · Alchemy / Infura free tier · Chainlink · Circle testnet USDC · GitHub Pages · Vercel free tier. Data: CBOE VIX, FRED, Bank of England, Binance public data, Dune.</p>
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================================
+     MATH
+     ====================================================================== -->
+<div class="page" id="math">
+  <section>
+    <div class="wrap">
+      <div class="kicker">The stochastic core</div>
+      <h2>How much haircut is enough? I let probability decide.</h2>
+      <p class="lead">The lender's question: what is the chance that the collateral falls below the loan at any moment before I can sell it? If log-price is driftless Brownian motion, the reflection principle answers it in closed form.</p>
+      <div class="grid g2" style="margin-top:30px">
+        <div class="card lit">
+          <div class="formula">$$\mathbb{P}\Big(\min_{t\le T}\,[\ln S_t-\ln S_0]\le -h\Big)=2\,\Phi\!\Big(\frac{-h}{\sigma\sqrt{T}}\Big)=\varepsilon$$</div>
+          <div class="formula">$$h=\Phi^{-1}\!\big(1-\tfrac{\varepsilon}{2}\big)\,\sigma_{\text{eff}}\,\sqrt{T}$$</div>
+          <div class="formula">$$\text{haircut}=1-e^{-h},\qquad \text{max LTV}=e^{-h}$$</div>
+          <div class="formula">$$\sigma_{\text{eff}}=\max(\sigma_{\text{EWMA}},\,\sigma_{\text{floor}})\ \text{ with a speed limit}$$</div>
+        </div>
+        <div class="grid" style="gap:14px">
+          <div class="card"><h3 class="c-green mono">ε = 1%</h3><p class="muted">The lender's risk tolerance, so z = Φ⁻¹(0.995) = 2.576.</p></div>
+          <div class="card"><h3 class="c-cyan mono">T = cure + auction + wait</h3><p class="muted">4h cure window + 1h auction for ETH, plus the wait until collateral can actually be sold. The borrower's grace period is priced in.</p></div>
+          <div class="card"><h3 class="c-violet mono">σ_floor</h3><p class="muted">Long-run volatility × a Monte Carlo jump multiplier (1.08 at 5h). Margin is a bit higher in calm markets, so it doesn't have to jump in a crisis.</p></div>
+          <div class="card"><h3 class="c-amber mono">Speed limit</h3><p class="muted">σ_eff may rise at most 25% per day for crypto. The floor pre-funds the risk the lender takes during a spike.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">Try it</div>
+      <h2>Haircut calculator</h2>
+      <p class="lead">Move the sliders. This runs the same formula the <code>requiredHaircut()</code> function will compute on-chain.</p>
+      <div class="grid g2 calc" style="margin-top:26px">
+        <div class="card">
+          <label for="sSig">EWMA volatility σ (annualized) <b id="vSig"></b></label><input type="range" id="sSig" min="5" max="200" value="55">
+          <label for="sFloor">Volatility floor σ_floor <b id="vFloor"></b></label><input type="range" id="sFloor" min="0" max="200" value="86">
+          <label for="sT">Window T (hours) <b id="vT"></b></label><input type="range" id="sT" min="1" max="72" value="5">
+          <label for="sEps">Risk tolerance ε <b id="vEps"></b></label><input type="range" id="sEps" min="1" max="50" value="10">
+          <label for="sTrue">"True" volatility in a stress (for the breach check) <b id="vTrue"></b></label><input type="range" id="sTrue" min="5" max="250" value="110">
+        </div>
+        <div class="readout">
+          <div><b class="c-green" id="oHair"></b><span>Required haircut (mine)</span></div>
+          <div><b class="c-pink" id="oNaive"></b><span>Naive haircut (EWMA only, no floor)</span></div>
+          <div><b class="c-cyan" id="oLtv"></b><span>Maximum loan-to-value</span></div>
+          <div><b class="c-violet" id="oZ"></b><span>z = Φ⁻¹(1 − ε/2)</span></div>
+          <div><b class="c-green" id="oBreachMine"></b><span>Breach chance if true vol spikes (mine)</span></div>
+          <div><b class="c-pink" id="oBreachNaive"></b><span>Breach chance if true vol spikes (naive)</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="grid g3">
+        <div class="card reveal"><div class="kicker">Conservative where</div><p>It bounds the path minimum under continuous monitoring. Lenders only lose if the price is low at the discrete moments of sale, so the true loss chance is lower (Broadie-Glasserman-Kou correction).</p></div>
+        <div class="card reveal"><div class="kicker" style="color:var(--pink)">Not conservative where</div><p>Jumps (Merton), stochastic volatility (Heston), fat tails and estimation error make the true chance higher. The Monte Carlo measures that gap, and the floor closes it.</p></div>
+        <div class="card reveal"><div class="kicker" style="color:var(--violet)">The derivatives view</div><p>A repo lender is short a put on the collateral struck at the loan, over the margin period of risk. The haircut is the cushion that keeps that put out of the money with probability 1 − ε.</p></div>
+      </div>
+      <div class="card lit reveal" style="margin-top:20px">
+        <div class="kicker">Design choice · weekends</div>
+        <h3>Trading-time variance plus an explicit weekend gap term</h3>
+        <p class="muted">Stretching √T across a 64-hour weekend treats closed markets like 64 hours of trading, and my Monte Carlo shows it still under-covers jumps (4.7% breach vs. the 1% target). So for collateral with closed markets I use \(h^2 = z^2(\sigma^2 T_{\text{trading}} + \sigma^2_{\text{gap}})\). Crypto trades 24/7, so for ETH calendar time is trading time.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================================
+     RESEARCH
+     ====================================================================== -->
+<div class="page" id="research">
+  <section>
+    <div class="wrap">
+      <div class="kicker">Supporting empirical analysis</div>
+      <h2>Fewer unnecessary liquidations, at a price I state openly.</h2>
+      <p class="lead">Three pieces of evidence, all seeded and reproducible from the repo: a Monte Carlo check of the formula, a real-data procyclicality test, and a 40-run stress replay against a naive vault.</p>
+      <div class="grid g3" style="margin-top:30px">
+        <div class="card reveal"><h3 class="c-green">Unnecessary liquidations</h3><p class="muted">A position liquidated even though, had it been held, the collateral would still have covered the debt. <b style="color:var(--text)">Goal: clearly fewer.</b></p></div>
+        <div class="card reveal"><h3 class="c-cyan">Lender losses</h3><p class="muted">Shortfall when sale proceeds fall below the debt, plus any underwater position at the end. <b style="color:var(--text)">Goal: no higher.</b></p></div>
+        <div class="card reveal"><h3 class="c-violet">Borrowing cost</h3><p class="muted">Extra collateral borrowers post in calm markets because of the floor. <b style="color:var(--text)">Goal: modest, and stated openly.</b></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">Evidence 1 · Monte Carlo</div>
+      <h2>The formula holds, and I found where it breaks.</h2>
+      <div class="grid g2" style="margin-top:20px;grid-template-columns:2fr 1fr">
+        <div class="card"><div class="chartbox tall"><canvas id="chMC" aria-label="Breach probability by model and window"></canvas></div></div>
+        <div class="grid" style="gap:14px">
+          <div class="card bigstat"><b class="c-cyan">0.949%</b><p class="muted">GBM simulation vs. 0.948% predicted (with the discrete-monitoring correction). The closed form is right.</p></div>
+          <div class="card bigstat"><b class="c-pink">4.7%</b><p class="muted">With crash-style jumps over a 64-hour weekend, √T scaling under-covers by almost 5×.</p></div>
+          <div class="card bigstat"><b class="c-green">×1.08</b><p class="muted">Jump multiplier on σ for my 5-hour window. That calibrates the floor.</p></div>
+        </div>
+      </div>
+      <p class="note">200,000 paths × 1,000 steps per bar · calm ETH σ = 55% · Merton λ = 12/yr, μ_J = −8%, σ_J = 10% · Heston κ = 3, θ = 0.75², ξ = 2, ρ = −0.6. Python reference model; the C++ engine port ships December 16.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">Evidence 2 · Real data</div>
+      <h2>On real data, margin rises in steps, not jumps.</h2>
+      <div class="card" style="margin-top:20px"><div class="chartbox tall"><canvas id="chVIX" aria-label="Required haircut over time, standard vs my rule"></canvas></div></div>
+      <div class="tablewrap card" style="margin-top:20px;padding:10px 16px">
+        <table><thead><tr><th>Episode</th><th class="num">Standard peak haircut</th><th class="num">Mine</th><th class="num">Standard 5-day jump</th><th class="num">Mine</th></tr></thead><tbody id="vixTable"></tbody></table>
+      </div>
+      <p class="note">CBOE VIX daily close (1990 to 2026) as the volatility input for equity collateral · 2-day margin period · floor = trailing 10-year 75th percentile · speed limit 10%/day. Honest limits: the speed limit caps any 5-day rise at 1.61× by design; slow-building crises (2008, 2022) rose about the same under both rules; calm days carry +1.5 points of haircut.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">Evidence 3 · The October 10 test</div>
+      <h2>A bad price print hits both vaults. Only one panics.</h2>
+      <p class="lead">A real flash crash of about 16%, plus one thin venue printing 35% below the market for 45 minutes.</p>
+      <div class="grid g2" style="margin-top:24px">
+        <div class="card"><div class="chartbox"><canvas id="chOracle" aria-label="Price seen by each vault's oracle"></canvas></div></div>
+        <div class="card"><div class="chartbox"><canvas id="chLiq" aria-label="Borrowers force-liquidated over time"></canvas></div></div>
+      </div>
+      <div class="grid g3" style="margin-top:20px">
+        <div class="card bigstat"><b class="c-pink">100%</b><p class="muted">of borrowers liquidated by the naive vault (40-run mean).</p></div>
+        <div class="card bigstat"><b class="c-green">22%</b><p class="muted">liquidated by PLIMSOLL. The bad print was rejected; only the real move counted.</p></div>
+        <div class="card bigstat"><b class="c-cyan">16.2% → 0.6%</b><p class="muted">lender loss as a share of the loan book, naive vs. mine.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">The research question</div>
+      <h2>Four stress scenarios, 40 runs each, 2,000 borrowers.</h2>
+      <div class="grid g2" style="margin-top:20px">
+        <div class="card"><div class="chartbox" style="height:560px"><canvas id="chReplay" aria-label="Unnecessary liquidations by scenario"></canvas></div></div>
+        <div>
+          <div class="card tablewrap" style="padding:10px 16px"><table><thead><tr><th>Scenario</th><th class="num">Lender loss, naive</th><th class="num">Mine</th></tr></thead><tbody id="lossTable"></tbody></table></div>
+          <div class="card" style="margin-top:16px"><b class="c-cyan">Borrowing cost</b><p class="muted" style="margin-top:6px">+$3.92 of collateral per $100 borrowed for crypto and +$0.51 for tokenized T-notes, in calm markets.</p></div>
+          <div class="card lit" style="margin-top:16px"><b class="c-green" style="font-family:var(--head);font-size:20px">My answer: mostly yes.</b><p style="margin-top:6px">Unnecessary liquidations fall in all 4 scenarios (−17% to −79%), and in 155 of 160 runs. Lender losses are lower or within 1 bp in 3 of 4. The fast 2020-style crash costs lenders 14 bps more: waiting through a cure window in a fast one-way crash has a price.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">What the replay taught me</div>
+      <h2>My first design failed a test, so I fixed it.</h2>
+      <div class="grid g2" style="margin-top:20px">
+        <div class="card"><div class="chartbox"><canvas id="chGuard" aria-label="Lender losses before and after the insolvency guard"></canvas></div></div>
+        <div class="grid" style="gap:14px">
+          <div class="card"><h3 class="c-amber">The problem</h3><p class="muted">In a fast, one-way crash, a full 4-hour cure window let prices fall through the haircut. Version 1 lost lenders 142 bps in scenario A. That fails my research question.</p></div>
+          <div class="card lit"><h3 class="c-green">The fix</h3><p class="muted">The cure window may spend only its own slice of the haircut. Once the collateral cushion shrinks to what the 1-hour auction alone needs, \(e^{z\sigma\sqrt{1\,\text{h}}}\), the auction starts early. Same formula, no new parameter. Losses fell to 15 bps.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">Assumptions</div>
+      <h2>Every number, and where it comes from.</h2>
+      <div class="card tablewrap" style="margin-top:20px;padding:10px 16px"><table><tbody>
+        <tr><td class="c-green">Margin rule</td><td>ε = 1% · cure 4h · auction 1h in 4 tranches · close-out 5h crypto, 8h bonds (naive 1h) · EWMA λ = 0.97 per 15 min · floor = long-run vol × 1.08 · speed limit 25%/day</td></tr>
+        <tr><td class="c-green">Oracle</td><td>Median of 3 sources · 3% deviation guard · breaker if fewer than 2 agree</td></tr>
+        <tr><td class="c-cyan">Borrowers</td><td>2,000 per run · loan use 55% to 95% of max · 50% of called borrowers top up to health 1.25</td></tr>
+        <tr><td class="c-cyan">Market</td><td>Fire-sale discount 0.30 × value sold / book · permanent impact 0.15 · decays over about 12h</td></tr>
+        <tr><td class="c-violet">Scenarios</td><td>Stylized shapes of the 2020, 2022 and 2025 episodes plus a no-recovery control, 40 seeds each, same noise for both rules. Not tick data; the real-data replay (FRED, Binance, Dune) ships December 16.</td></tr>
+        <tr><td class="c-pink">Naive vault</td><td>EWMA margin with no floor · one price venue · instant full liquidation</td></tr>
+      </tbody></table></div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================================
+     SLIDES
+     ====================================================================== -->
+<div class="page" id="slides">
+  <section>
+    <div class="wrap">
+      <div class="kicker">Presented December 7, 2026 · MGT 4074</div>
+      <h2>The presentation</h2>
+      <p class="lead">Six minutes, eleven slides, three backup slides for Q&amp;A. Use the viewer below, or download the deck.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:24px 0">
+        <a class="btn primary" href="assets/Plimsoll_Slides.pdf" target="_blank" rel="noopener">Open PDF ↗</a>
+        <a class="btn" href="assets/Plimsoll_Slides.pptx" download>Download PowerPoint</a>
+      </div>
+      <div class="slideframe"><iframe src="assets/Plimsoll_Slides.pdf#view=FitH" title="PLIMSOLL presentation slides (PDF)"></iframe></div>
+      <p class="note">If the viewer doesn't load on your device, use "Open PDF".</p>
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================================
+     DEMO (coming soon)
+     ====================================================================== -->
+<div class="page" id="demo">
+  <section class="soonhero scan">
+    <div class="wrap">
+      <div class="kicker">Demo video · premieres with the final submission</div>
+      <h2>Watch the naive vault panic.<br><span class="c-green">Watch PLIMSOLL hold.</span></h2>
+      <p class="lead" style="margin:0 auto">A live side-by-side on Ethereum Sepolia: the same oracle attack hits both vaults, with real testnet USDC on the line.</p>
+      <div class="count" data-countdown></div>
+      <p class="muted">Countdown to <b style="color:var(--text)">Wednesday, December 16, 2026 · 5:30 PM ET</b></p>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <div class="kicker">What you'll see</div>
+      <div class="grid g3">
+        <div class="card hover"><div class="badge c-cyan">01</div><h3>Open a repo</h3><p class="muted">Connect MetaMask, post tokenized collateral, get testnet USDC in one atomic transaction, with the live haircut breakdown on screen.</p></div>
+        <div class="card hover"><div class="badge c-pink">02</div><h3>Attack the oracle</h3><p class="muted">The keeper pushes a thin pool 35% off-market. The naive vault reads it and liquidates everyone; my median-of-3 oracle throws it out.</p></div>
+        <div class="card hover"><div class="badge c-green">03</div><h3>Replay a crisis</h3><p class="muted">A 2022-style stress compressed into 90 seconds, both vaults side by side: margin calls, cure windows, partial auctions.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================================
+     REPORT (coming soon)
+     ====================================================================== -->
+<div class="page" id="report">
+  <section class="soonhero scan">
+    <div class="wrap">
+      <div class="kicker">Full write-up · dropping December 16</div>
+      <h2>Margin crises are driven by <span class="c-green">margin rules</span>, not just leverage.</h2>
+      <p class="lead" style="margin:0 auto">The complete report: derivations, contract design, every test, the gas table, and the real-data replay of 2020, 2022 and 2025.</p>
+      <div class="count" data-countdown></div>
+      <p class="muted">Countdown to <b style="color:var(--text)">Wednesday, December 16, 2026 · 5:30 PM ET</b></p>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <div class="kicker">Inside the report</div>
+      <ul class="toc card">
+        <li><b>01</b><span>The problem: Robinhood 2021, UK gilts 2022, October 10, 2025, and why margin keeps breaking</span></li>
+        <li><b>02</b><span>Design: four mechanisms and how they fit together</span></li>
+        <li><b>03</b><span>The math: reflection-principle haircut, the anti-procyclical floor, the weekend gap term</span></li>
+        <li><b>04</b><span>The contracts: all 15 functions, state machine, gas table, invariant tests, Slither results</span></li>
+        <li><b>05</b><span>Evidence: Monte Carlo (GBM, Merton, Heston), real-data procyclicality, stress replays</span></li>
+        <li><b>06</b><span>The research question answered: three metrics, honest trade-offs, limits</span></li>
+        <li><b>07</b><span>Who would use it, and how it relates to the SEC Treasury clearing mandate</span></li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================================
+     CODE
+     ====================================================================== -->
+<div class="page" id="code">
+  <section>
+    <div class="wrap">
+      <div class="kicker">Open source</div>
+      <h2>Everything is in one public repo.</h2>
+      <p class="lead">Contracts, simulation, research, keeper and dashboard, with data snapshots so every number on this site can be reproduced.</p>
+      <div style="margin:24px 0"><a class="btn primary" href="https://github.com/anay-a-joshi/anti-procyclical-margin" target="_blank" rel="noopener">github.com/anay-a-joshi/anti-procyclical-margin ↗</a></div>
+      <div class="grid g2">
+        <div>
+          <h3 style="margin-bottom:14px">Build status</h3>
+          <ul class="check card">
+            <li><span class="pill ok">done</span><span>System design and the 15-function contract interface</span></li>
+            <li><span class="pill ok">done</span><span>Haircut math, validated by Monte Carlo (Python reference model)</span></li>
+            <li><span class="pill ok">done</span><span>Real-data procyclicality test (CBOE VIX, 1990 to 2026)</span></li>
+            <li><span class="pill ok">done</span><span>40-run stress replay of the full mechanism</span></li>
+            <li><span class="pill wip">by 12/16</span><span>Solidity contracts on Sepolia + unit, fuzz and invariant tests + gas table</span></li>
+            <li><span class="pill wip">by 12/16</span><span>C++ Monte Carlo engine (GBM, Merton, Heston, cascade)</span></li>
+            <li><span class="pill wip">by 12/16</span><span>Python keeper bot, replay harness and attack script</span></li>
+            <li><span class="pill wip">by 12/16</span><span>Next.js wallet dashboard and demo video</span></li>
+            <li><span class="pill wip">by 12/16</span><span>Real-data replay (FRED, Bank of England, Binance, Dune)</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="margin-bottom:14px">Repository layout</h3>
+<pre><span class="k">anti-procyclical-margin/</span>
+├── contracts/   <span class="c"># Foundry: Engine, Margin, Oracle,</span>
+│                <span class="c">#   Liquidator, tokens, NaiveVault</span>
+├── sim/         <span class="c"># C++ Monte Carlo engine</span>
+├── research/    <span class="c"># Python model, data, results</span>
+├── keeper/      <span class="c"># keeper bot, replay, attack script</span>
+├── web/         <span class="c"># Next.js + TypeScript dashboard</span>
+├── docs/        <span class="c"># this site, slides, report</span>
+└── README.md</pre>
+          <h3 style="margin:22px 0 14px">Reproduce the research today</h3>
+<pre><span class="c"># numpy, pandas, scipy</span>
+<span class="k">cd</span> research
+<span class="k">python</span> margin_lab.py results data/vix.csv</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap grid g3" style="align-items:start">
+    <div>
+      <div class="brand" style="margin-bottom:10px"><img src="assets/plimsoll-mark.png" alt="">PLIMSOLL</div>
+      <p>Margin That Doesn't Panic. Named after the Plimsoll line, the public mark on a ship's hull that shows how much load is safe.</p>
+    </div>
+    <div>
+      <b style="color:var(--text)">Anay A. Joshi</b><br>MS Quantitative &amp; Computational Finance, Georgia Tech<br>MGT 4074 Fintech &amp; Crypto Tokens · Prof. Pauline Liang · Fall 2026<br><a href="https://github.com/anay-a-joshi" target="_blank" rel="noopener">github.com/anay-a-joshi</a>
+    </div>
+    <div>
+      Educational project on the Sepolia testnet only. No real funds. Not financial advice.<br><br>
+      Sources: Vlad Tenev's congressional testimony (2021); FIA and ESRB on margin procyclicality; The Defiant, Cointelegraph and FTI Consulting on October 10, 2025; Broadridge; J.P. Morgan Kinexys; SIFMA and the Federal Register on SEC Treasury clearing; CBOE VIX.
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+// So, all chart numbers come straight from the research model's output files
+const RESULTS = __DATA__;
+const NEON = { green:"#00F0A0", pink:"#FF3D81", cyan:"#22D3EE", violet:"#9B6BFF", amber:"#FFB547", muted:"#8B93A7", text:"#F2F4F8", grid:"rgba(255,255,255,0.06)" };
+
+// --------------------------------------------------------------------------
+// Tabs, with the URL hash so links like #research work
+// --------------------------------------------------------------------------
+const chartsBuilt = {};
+function showTab(tabName) {
+  if (!document.getElementById(tabName)) tabName = "overview";
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === tabName));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tabName));
+  if (location.hash !== "#" + tabName) history.replaceState(null, "", "#" + tabName);
+  window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  if (tabName === "research" && !chartsBuilt.research) { buildResearchCharts(); chartsBuilt.research = true; }
+  if (tabName === "math" && !chartsBuilt.math) { renderMath(); chartsBuilt.math = true; }
+  observeReveals();
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-tab]");
+  if (el) { e.preventDefault(); showTab(el.dataset.tab); }
+});
+window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+
+// Let's fade cards in as they scroll into view
+let revealObserver;
+function observeReveals() {
+  if (!("IntersectionObserver" in window)) { document.querySelectorAll(".reveal").forEach(r => r.classList.add("in")); return; }
+  revealObserver = revealObserver || new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); revealObserver.unobserve(en.target); } }), { threshold: 0.12 });
+  document.querySelectorAll(".page.active .reveal:not(.in)").forEach(r => revealObserver.observe(r));
+}
+
+// --------------------------------------------------------------------------
+// Ticker and the function explorer
+// --------------------------------------------------------------------------
+const tickerItems = ["openRepo()", "closeRepo()", "substituteCollateral()", "addCollateral()", "withdrawExcess()", "healthOf()", "requiredHaircut()", "updateVol()", "getPrice()", "pushSignedPrice()", "oracleStatus()", "marginCall()", "cure()", "liquidate()", "bid()"];
+const tickerHtml = tickerItems.map((f, i) => `<span><b>${f}</b> · ${["atomic DvP", "repurchase", "swap", "top up", "release", "health", "h = z·σ·√T", "EWMA", "median of 3", "EIP-712", "breaker", "cure window", "restore", "partial auction", "reserve price"][i]}</span>`).join("");
+document.getElementById("tickerRun").innerHTML = tickerHtml + tickerHtml;
+
+const CONTRACTS = [
+  { name: "Engine", sub: "Positions and atomic settlement", color: "green", fns: [
+    ["openRepo", "(collateralAsset, collateralAmt, cashAmt, maturity, lender)", "Atomic DvP: collateral moves into escrow and USDC to the borrower in one transaction. Reverts unless collateral × (1 − haircut) ≥ cash."],
+    ["closeRepo", "(repoId)", "Borrower repays cash plus accrued interest; collateral returns in the same transaction."],
+    ["substituteCollateral", "(repoId, newAsset, newAmt)", "Swap collateral atomically if the new asset passes the haircut check."],
+    ["addCollateral", "(repoId, amt)", "Top up a position. This is how a borrower cures a margin call."],
+    ["withdrawExcess", "(repoId, amt)", "Take back collateral above the current requirement."],
+    ["healthOf", "(repoId) view", "Collateral value, required value, health factor and state: Healthy, Called, InAuction, Closed."],
+  ]},
+  { name: "Margin", sub: "The risk rule", color: "cyan", fns: [
+    ["requiredHaircut", "(asset, nowTs) view", "Computes h = z·σ_eff·√T and returns the haircut 1 − e⁻ʰ with its components, so anyone can check it."],
+    ["updateVol", "(asset, newReturn)", "EWMA variance update, at most once per interval, stored in one packed slot. Applies the floor and speed limit."],
+  ]},
+  { name: "Oracle", sub: "The price", color: "violet", fns: [
+    ["getPrice", "(asset) view", "Median of fresh sources. Drops any source too far from the median; flags if fewer than 2 agree."],
+    ["pushSignedPrice", "(asset, price, ts, sig)", "Accepts an EIP-712 signed price from the authorized feed signer (the keeper on testnet)."],
+    ["oracleStatus", "(asset) view", "Each source's price, age and whether it was accepted, plus the circuit-breaker state."],
+  ]},
+  { name: "Liquidator", sub: "The safety net", color: "amber", fns: [
+    ["marginCall", "(repoId)", "Anyone (usually the keeper) can call it when health < 1. Starts the cure window."],
+    ["cure", "(repoId)", "Borrower restores health before the window ends; the state returns to Healthy."],
+    ["liquidate", "(repoId)", "After the window, starts a partial Dutch auction for just enough collateral, with a reserve price."],
+    ["bid", "(auctionId, maxAmount)", "Buy collateral at the current declining price. Proceeds repay the lender first."],
+  ]},
+];
+document.getElementById("contracts").innerHTML = CONTRACTS.map(c => `
+  <div class="card hover reveal"><h3 class="c-${c.color}">${c.name}</h3><p class="muted" style="font-size:13.5px;margin-bottom:10px">${c.sub}</p>
+  ${c.fns.map(f => `<div class="fn"><code class="c-${c.color}">${f[0]}()</code><p>${f[2]}</p><span class="sig">${f[0]}${f[1]}</span></div>`).join("")}</div>`).join("");
+
+// --------------------------------------------------------------------------
+// Haircut calculator: inverse normal (Acklam) and the formula
+// --------------------------------------------------------------------------
+function inverseNormal(p) {
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  const pLow = 0.02425;
+  if (p < pLow) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  if (p <= 1 - pLow) { const q = p - 0.5, r = q*q; return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1); }
+  const q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+}
+function normalCdf(x) { const t = 1 / (1 + 0.2316419 * Math.abs(x)); const y = 0.3989423 * Math.exp(-x*x/2) * t * (0.3193815 + t*(-0.3565638 + t*(1.781478 + t*(-1.821256 + t*1.330274)))); return x > 0 ? 1 - y : y; }
+function updateCalculator() {
+  const sigmaEwma = +sSig.value / 100, sigmaFloor = +sFloor.value / 100, windowHours = +sT.value, eps = +sEps.value / 1000, sigmaTrue = +sTrue.value / 100;
+  const zValue = inverseNormal(1 - eps / 2), rootT = Math.sqrt(windowHours / 8760);
+  const sigmaEff = Math.max(sigmaEwma, sigmaFloor);
+  const hMine = zValue * sigmaEff * rootT, hNaive = zValue * sigmaEwma * rootT;
+  vSig.textContent = (sigmaEwma*100).toFixed(0) + "%"; vFloor.textContent = (sigmaFloor*100).toFixed(0) + "%"; vT.textContent = windowHours + "h"; vEps.textContent = (eps*100).toFixed(1) + "%"; vTrue.textContent = (sigmaTrue*100).toFixed(0) + "%";
+  oHair.textContent = (100 * (1 - Math.exp(-hMine))).toFixed(2) + "%";
+  oNaive.textContent = (100 * (1 - Math.exp(-hNaive))).toFixed(2) + "%";
+  oLtv.textContent = (100 * Math.exp(-hMine)).toFixed(2) + "%";
+  oZ.textContent = zValue.toFixed(3);
+  oBreachMine.textContent = (100 * 2 * normalCdf(-hMine / (sigmaTrue * rootT))).toFixed(2) + "%";
+  oBreachNaive.textContent = (100 * 2 * normalCdf(-hNaive / (sigmaTrue * rootT))).toFixed(2) + "%";
+}
+["sSig","sFloor","sT","sEps","sTrue"].forEach(id => document.getElementById(id).addEventListener("input", updateCalculator));
+updateCalculator();
+
+function renderMath() {
+  if (window.renderMathInElement) renderMathInElement(document.body, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "\\(", right: "\\)", display: false }], throwOnError: false });
+}
+
+// --------------------------------------------------------------------------
+// Research charts, all neon, all with titles, axis titles and legends
+// --------------------------------------------------------------------------
+function baseOptions(titleText, xTitle, yTitle, extra) {
+  return Object.assign({
+    responsive: true, maintainAspectRatio: false, animation: { duration: 900 },
+    plugins: {
+      title: { display: true, text: titleText, color: NEON.text, font: { family: "Space Grotesk", size: 15, weight: "700" }, padding: { bottom: 14 } },
+      legend: { labels: { color: NEON.text, font: { family: "Inter", size: 12 }, boxWidth: 14, boxHeight: 14 } },
+      tooltip: { backgroundColor: "#11131C", borderColor: "#232838", borderWidth: 1, titleFont: { family: "Space Grotesk" }, bodyFont: { family: "JetBrains Mono" } },
+    },
+    scales: {
+      x: { title: { display: true, text: xTitle, color: NEON.muted, font: { family: "Inter", size: 12 } }, ticks: { color: NEON.muted, font: { family: "Inter", size: 11 }, maxRotation: 0, autoSkip: true, autoSkipPadding: 12 }, grid: { color: NEON.grid } },
+      y: { title: { display: true, text: yTitle, color: NEON.muted, font: { family: "Inter", size: 12 } }, ticks: { color: NEON.muted, font: { family: "Inter", size: 11 } }, grid: { color: NEON.grid } },
+    },
+  }, extra || {});
+}
+function buildResearchCharts() {
+  if (!window.Chart) return;
+  Chart.defaults.font.family = "Inter";
+  const findMC = (w, m) => RESULTS.mc.find(r => r.window_hours === w && r.model === m).mc_breach_pct;
+  new Chart(chMC, { type: "bar", data: { labels: ["5-hour window", "24-hour window", "64-hour weekend"], datasets: [
+    { label: "GBM (validation)", data: [5,24,64].map(w => findMC(w, "gbm")), backgroundColor: NEON.cyan, borderRadius: 6 },
+    { label: "Merton jumps", data: [5,24,64].map(w => findMC(w, "merton")), backgroundColor: NEON.pink, borderRadius: 6 },
+    { label: "Heston stochastic vol", data: [5,24,64].map(w => findMC(w, "heston")), backgroundColor: NEON.violet, borderRadius: 6 },
+    { label: "Target ε = 1%", type: "line", data: [1,1,1], borderColor: NEON.green, borderDash: [6,6], pointRadius: 0, borderWidth: 2 },
+  ]}, options: baseOptions("Chance collateral falls through the haircut", "Margin period of risk", "Breach probability (%)") });
+
+  new Chart(chVIX, { type: "line", data: { labels: RESULTS.vix.labels, datasets: [
+    { label: "Standard spot-vol margin", data: RESULTS.vix.standard, borderColor: NEON.pink, backgroundColor: "rgba(255,61,129,0.08)", fill: true, pointRadius: 0, borderWidth: 2, tension: 0.25 },
+    { label: "My rule (floor + speed limit)", data: RESULTS.vix.engine, borderColor: NEON.green, backgroundColor: "rgba(0,240,160,0.08)", fill: true, pointRadius: 0, borderWidth: 2, tension: 0.25 },
+  ]}, options: baseOptions("Required haircut on equity collateral, monthly peak (2019 to 2026)", "Month", "Required haircut (%)") });
+
+  document.getElementById("vixTable").innerHTML = RESULTS.vixep.map(e => `<tr><td>${e.episode}</td><td class="num">${e.standard_peak_pct.toFixed(1)}%</td><td class="num c-green">${e.engine_peak_pct.toFixed(1)}%</td><td class="num c-pink">${e.standard_5d_jump_x.toFixed(2)}×</td><td class="num c-green">${e.engine_5d_jump_x.toFixed(2)}×</td></tr>`).join("");
+
+  const hourLabels = RESULTS.C_naive.hours.map(h => Number.isInteger(h) ? (h - 60) + "h" : "");
+  new Chart(chOracle, { type: "line", data: { labels: hourLabels, datasets: [
+    { label: "Naive vault's oracle (one venue)", data: RESULTS.C_naive.oracle, borderColor: NEON.pink, pointRadius: 0, borderWidth: 2 },
+    { label: "My median-of-3 oracle", data: RESULTS.C_engine.oracle, borderColor: NEON.green, pointRadius: 0, borderWidth: 2 },
+  ]}, options: baseOptions("Price each vault sees (start = 1.00)", "Hours from the crash", "Price (relative)", { scales: undefined }) });
+  chOracleFix();
+
+  new Chart(chLiq, { type: "line", data: { labels: hourLabels, datasets: [
+    { label: "Naive vault", data: RESULTS.C_naive.liq, borderColor: NEON.pink, pointRadius: 0, borderWidth: 2.5, stepped: true },
+    { label: "PLIMSOLL", data: RESULTS.C_engine.liq, borderColor: NEON.green, pointRadius: 0, borderWidth: 2.5, stepped: true },
+  ]}, options: baseOptions("Borrowers force-liquidated (one run)", "Hours from the crash", "% of 2,000 borrowers") });
+
+  const getRow = (sc, rule) => RESULTS.replay.find(r => r.scenario === sc && r.rule === rule);
+  const scenarioNames = { A: "A · Crypto crash (2020-style)", B: "B · Bond spiral (2022 gilt-style)", C: "C · Flash crash + bad print (2025)", D: "D · Crash, no recovery (control)" };
+  new Chart(chReplay, { type: "bar", data: { labels: ["A · 2020-style", "B · 2022 gilt-style", "C · Oct-2025-style", "D · Control"], datasets: [
+    { label: "Naive vault", data: "ABCD".split("").map(k => getRow(k, "naive").unnecessary_liquidation_pct_mean), backgroundColor: NEON.pink, borderRadius: 6 },
+    { label: "PLIMSOLL", data: "ABCD".split("").map(k => getRow(k, "engine").unnecessary_liquidation_pct_mean), backgroundColor: NEON.green, borderRadius: 6 },
+  ]}, options: baseOptions("Unnecessary liquidations, 40-run mean", "Stress scenario", "% of borrowers") });
+
+  const fmtBps = v => (v >= 100 ? Math.round(v).toLocaleString("en-US") : v.toFixed(1)) + " bps";
+  document.getElementById("lossTable").innerHTML = "ABCD".split("").map(k => {
+    const n = getRow(k, "naive").lender_loss_bps_mean, e = getRow(k, "engine").lender_loss_bps_mean;
+    return `<tr><td>${scenarioNames[k]}</td><td class="num">${fmtBps(n)}</td><td class="num ${e > n + 1 ? "c-amber" : "c-green"}">${fmtBps(e)}</td></tr>`;
+  }).join("");
+
+  new Chart(chGuard, { type: "bar", data: { labels: ["A · Crypto crash", "D · No recovery"], datasets: [
+    { label: "Naive vault", data: [getRow("A","naive").lender_loss_bps_mean, getRow("D","naive").lender_loss_bps_mean], backgroundColor: NEON.pink, borderRadius: 6 },
+    { label: "v1: cure window only", data: [RESULTS.guard_off.A.lender_loss_bps, RESULTS.guard_off.D.lender_loss_bps], backgroundColor: NEON.amber, borderRadius: 6 },
+    { label: "v2: with insolvency guard", data: [getRow("A","engine").lender_loss_bps_mean, getRow("D","engine").lender_loss_bps_mean], backgroundColor: NEON.green, borderRadius: 6 },
+  ]}, options: baseOptions("Lender loss before and after the fix (40-run mean)", "Stress scenario", "Lender loss (bps of the loan book)") });
+}
+// Finally for the oracle chart, set a sensible y range after creation
+function chOracleFix() {
+  const chart = Chart.getChart("chOracle"); if (!chart) return;
+  chart.options.scales.y.min = 0.4; chart.options.scales.y.max = 1.05; chart.update();
+}
+
+// --------------------------------------------------------------------------
+// Countdown to the final submission
+// --------------------------------------------------------------------------
+const DEADLINE_UTC = Date.UTC(2026, 11, 16, 22, 30, 0); // Dec 16, 2026, 5:30 PM ET
+function tickCountdown() {
+  let msLeft = Math.max(0, DEADLINE_UTC - Date.now());
+  const parts = [["Days", 86400000], ["Hours", 3600000], ["Minutes", 60000], ["Seconds", 1000]].map(([label, size]) => { const v = Math.floor(msLeft / size); msLeft -= v * size; return [label, v]; });
+  const html = msLeft === 0 && parts.every(p => p[1] === 0) ? `<div><b>Live</b><span>Now</span></div>` : parts.map(([l, v]) => `<div><b>${String(v).padStart(2, "0")}</b><span>${l}</span></div>`).join("");
+  document.querySelectorAll("[data-countdown]").forEach(el => el.innerHTML = html);
+}
+tickCountdown(); setInterval(tickCountdown, 1000);
+
+// --------------------------------------------------------------------------
+// The 3D scene: a glowing Plimsoll ring over a neon grid, with particles
+// --------------------------------------------------------------------------
+(function build3D() {
+  if (!window.THREE) return;
+  const canvas = document.getElementById("bg3d");
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (err) { return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x07080d, 0.045);
+  const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
+  camera.position.set(0, 1.2, 9);
+
+  const plimsollGroup = new THREE.Group();
+  const ringMaterial = new THREE.MeshBasicMaterial({ color: 0x00f0a0 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.07, 24, 160), ringMaterial);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.13, 0.13), ringMaterial);
+  const haloMaterial = new THREE.MeshBasicMaterial({ color: 0x00f0a0, transparent: true, opacity: 0.12 });
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.28, 16, 120), haloMaterial);
+  const outerRing = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.015, 8, 200), new THREE.MeshBasicMaterial({ color: 0x9b6bff, transparent: true, opacity: 0.6 }));
+  const outerRing2 = new THREE.Mesh(new THREE.TorusGeometry(3.1, 0.01, 8, 200), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.35 }));
+  plimsollGroup.add(ring, bar, halo, outerRing, outerRing2);
+  scene.add(plimsollGroup);
+
+  const grid = new THREE.GridHelper(80, 60, 0x1a1d2b, 0x1a1d2b);
+  grid.position.y = -3.2; grid.material.transparent = true; grid.material.opacity = 0.55;
+  scene.add(grid);
+
+  const particleCount = 900, positions = new Float32Array(particleCount * 3);
+  for (let i = 0; i < particleCount; i++) { positions[i*3] = (Math.random() - 0.5) * 40; positions[i*3+1] = Math.random() * 14 - 3; positions[i*3+2] = (Math.random() - 0.5) * 40; }
+  const particleGeometry = new THREE.BufferGeometry(); particleGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  const particles = new THREE.Points(particleGeometry, new THREE.PointsMaterial({ color: 0x22d3ee, size: 0.045, transparent: true, opacity: 0.7 }));
+  scene.add(particles);
+
+  let pointerX = 0, pointerY = 0;
+  window.addEventListener("pointermove", e => { pointerX = e.clientX / innerWidth - 0.5; pointerY = e.clientY / innerHeight - 0.5; });
+  function resize() {
+    const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    plimsollGroup.position.set(w > 900 ? 4.4 : 0, w > 900 ? 0.6 : 2.2, 0);
+  }
+  window.addEventListener("resize", resize); resize();
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clock = new THREE.Clock();
+  function frame() {
+    const t = clock.getElapsedTime();
+    const onOverview = document.getElementById("overview").classList.contains("active");
+    const scrollFade = onOverview ? Math.max(0.25, 1 - scrollY / 900) : 0.16;
+    canvas.style.opacity = innerWidth < 900 ? scrollFade * 0.4 : scrollFade;
+    if (!reduceMotion) {
+      plimsollGroup.rotation.y = t * 0.35 + pointerX * 0.6;
+      plimsollGroup.rotation.x = Math.sin(t * 0.4) * 0.18 + pointerY * 0.3;
+      outerRing.rotation.x = t * 0.5; outerRing2.rotation.y = t * 0.3;
+      haloMaterial.opacity = 0.1 + Math.sin(t * 2) * 0.05;
+      grid.position.z = (t * 1.2) % (80 / 60);
+      particles.rotation.y = t * 0.02;
+      camera.position.x += (pointerX * 1.2 - camera.position.x) * 0.03;
+      camera.lookAt(0, 0.3, 0);
+    }
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// Let's open whichever tab the URL asks for
+showTab(location.hash.slice(1) || "overview");
+</script>
+</body>
+</html>
