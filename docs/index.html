@@ -222,7 +222,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       <div class="kicker">MGT 4074 · Fintech &amp; Crypto Tokens · Option 1: Smart Contract</div>
       <h1>PLIMSOLL</h1>
       <div class="tag">Margin That Doesn't Panic.</div>
-      <p class="lead">A transparent, crash-resistant margin and settlement engine for 24/7 tokenized markets. I integrate four mechanisms into one testable system on Ethereum Sepolia: probability-calibrated anti-procyclical haircuts, a manipulation-resistant oracle, cure windows with partial Dutch auctions, and atomic delivery-versus-payment.</p>
+      <p class="lead">A transparent, crash-resistant margin and settlement engine for 24/7 tokenized markets. I integrate 4 mechanisms into 1 testable system on Ethereum Sepolia: probability-calibrated anti-procyclical haircuts, a manipulation-resistant oracle, cure windows with partial Dutch auctions, and atomic delivery-versus-payment...</p>
       <div class="cta">
         <button class="btn primary" data-tab="research">See the results →</button>
         <button class="btn" data-tab="system">Explore the 15 functions</button>
@@ -243,12 +243,12 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
     <div class="wrap">
       <div class="kicker">The pressing need</div>
       <h2>Every recent blow-up was a margin failure.</h2>
-      <p class="lead">Margin rules decide when a leveraged position must post more collateral or be sold. When those rules are opaque, procyclical, or fed bad prices, a price shock turns into forced selling, which causes more price shock.</p>
+      <p class="lead">Margin rules decide when a leveraged position must post more collateral or be sold. When those rules are opaque, procyclical, or fed bad prices, a price shock turns into forced selling, which causes more price shock...</p>
       <div class="grid g3" style="margin-top:34px">
         <div class="card hover reveal">
           <div class="year c-pink">2021</div>
           <div class="tagline">TradFi · Robinhood / GameStop</div>
-          <p>Robinhood's clearinghouse deposit requirement rose from <b>$124M to $3.7B</b> in one week. With about $696M on hand, it halted buying of volatile stocks.</p>
+          <p>Robinhood's clearinghouse deposit requirement rose from <b>$124M to $3.7B</b> in 1 week. With about $696M on hand, it halted buying of volatile stocks.</p>
           <p class="lesson c-pink">Lesson: opaque, discretionary margin that jumps overnight.</p>
         </div>
         <div class="card hover reveal">
@@ -271,13 +271,13 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
   <section>
     <div class="wrap">
       <div class="kicker">The innovation</div>
-      <h2>Four mechanisms. One testable system.</h2>
-      <p class="lead">None of these mechanisms is entirely new on its own. My contribution is integrating them into one unified margin-management system and measuring whether it works.</p>
+      <h2>4 mechanisms. 1 testable system.</h2>
+      <p class="lead">None of these mechanisms is entirely new on its own. My contribution is integrating them into 1 unified margin-management system and measuring whether it works...</p>
       <div class="grid g2" style="margin-top:34px">
         <div class="card hover reveal"><div class="badge c-green">01</div><h3 class="c-green">Probability-calibrated, anti-procyclical haircut</h3><p class="muted">Set from a first-passage (reflection principle) bound so collateral covers the loan with probability 1 − ε through the cure window and auction. A volatility floor and a speed limit keep it from spiking in a crisis.</p></div>
-        <div class="card hover reveal"><div class="badge c-cyan">02</div><h3 class="c-cyan">Multi-source median oracle</h3><p class="muted">Chainlink feed, an EIP-712 signed feed, and an on-chain TWAP. Outliers beyond a deviation threshold are dropped, stale sources are ignored, and a circuit breaker trips if fewer than two agree.</p></div>
+        <div class="card hover reveal"><div class="badge c-cyan">02</div><h3 class="c-cyan">Multi-source median oracle</h3><p class="muted">Chainlink feed, an EIP-712 signed feed, and an on-chain TWAP. Outliers beyond a deviation threshold are dropped, stale sources are ignored, and a circuit breaker trips if fewer than 2 agree.</p></div>
         <div class="card hover reveal"><div class="badge c-violet">03</div><h3 class="c-violet">Cure window, then partial Dutch auction</h3><p class="muted">A margin call starts a cure window so borrowers can top up first. If it isn't cured, I auction only enough collateral to restore health, never below a reserve price. No auto-deleveraging of other users.</p></div>
-        <div class="card hover reveal"><div class="badge c-amber">04</div><h3 class="c-amber">Atomic DvP settlement, 24/7</h3><p class="muted">Tokenized Treasury notes and crypto collateral against Circle testnet USDC. Cash and collateral move in one transaction or not at all, on weekends too.</p></div>
+        <div class="card hover reveal"><div class="badge c-amber">04</div><h3 class="c-amber">Atomic DvP settlement, 24/7</h3><p class="muted">Tokenized Treasury notes and crypto collateral against Circle testnet USDC. Cash and collateral move in 1 transaction or not at all, on weekends too.</p></div>
       </div>
     </div>
   </section>
@@ -288,7 +288,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
         <div class="reveal">
           <div class="kicker">Why blockchain</div>
           <h2>It plays to what a shared ledger does best.</h2>
-          <p class="lead">Repo and margin in traditional finance run on bank rails with cutoffs, settlement fails and rules nobody outside can see. A smart contract fixes exactly those three things.</p>
+          <p class="lead">Repo and margin in traditional finance run on bank rails with cutoffs, settlement fails and rules nobody outside can see. A smart contract fixes exactly those 3 things...</p>
         </div>
         <div class="grid" style="gap:14px">
           <div class="card hover reveal"><h3 class="c-green">Atomic delivery-versus-payment</h3><p class="muted">No settlement risk: neither side ever holds both the cash and the collateral.</p></div>
@@ -304,7 +304,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       <div class="card lit reveal" style="padding:40px">
         <div class="kicker">Research question</div>
         <h2 style="font-size:clamp(24px,3vw,34px)">Can my system reduce unnecessary forced liquidations during market stress without increasing lender losses or imposing excessive borrowing costs?</h2>
-        <p class="lead" style="margin-top:14px">I measure all three against a naive margin vault, replaying 2020-, 2022- and 2025-style stress episodes. <b class="c-green">My answer so far: mostly yes</b>, at a price I state openly. <a href="#research" data-tab="research">See the evidence →</a></p>
+        <p class="lead" style="margin-top:14px">I measure all 3 against a naive margin vault, replaying 2020-, 2022- and 2025-style stress episodes. <b class="c-green">My answer so far: mostly yes</b>, at a price I state openly. <a href="#research" data-tab="research">See the evidence →</a></p>
       </div>
     </div>
   </section>
@@ -330,9 +330,9 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
     <div class="wrap">
       <div class="kicker">Architecture</div>
       <h2>The contracts hold the money and enforce the rules.</h2>
-      <p class="lead">Everything off-chain (keeper bot, research, simulation, web app) can be wrong or offline without anyone losing funds. The keeper only triggers actions the contract already permits.</p>
+      <p class="lead">Everything off-chain (keeper bot, research, simulation, web app) can be wrong or offline without anyone losing funds. The keeper only triggers actions the contract already permits...</p>
       <div class="card arch" style="margin-top:30px">
-        <svg viewBox="0 0 1100 520" role="img" aria-label="PLIMSOLL architecture: Engine, Margin, Oracle and Liquidator contracts on Sepolia, fed by three price sources and driven by an off-chain keeper and web app">
+        <svg viewBox="0 0 1100 520" role="img" aria-label="PLIMSOLL architecture: Engine, Margin, Oracle and Liquidator contracts on Sepolia, fed by 3 price sources and driven by an off-chain keeper and web app">
           <defs>
             <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8B93A7"/></marker>
             <filter id="gl"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -396,7 +396,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
     <div class="wrap">
       <div class="kicker">The smart contract</div>
       <h2>15 interoperable functions across 4 core contracts.</h2>
-      <p class="lead">The course requires at least 2N interoperable functions, where N is the group size. I work alone, so N = 1 and the requirement is 2. The interface below is fixed; implementation, tests and deployment to Sepolia ship with the final submission on <b class="c-green">December 16</b>.</p>
+      <p class="lead">The course requires at least 2N interoperable functions, where N is the group size. I work alone, so N = 1 and the requirement is 2. The interface below is fixed; implementation, tests and deployment to Sepolia ship with the final submission on <b class="c-green">December 16</b>...</p>
       <div class="contracts" id="contracts" style="margin-top:30px"></div>
     </div>
   </section>
@@ -409,8 +409,8 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
           <h2>Constant-time, packed, indexer-free.</h2>
           <div class="grid" style="gap:14px;margin-top:20px">
             <div class="card"><h3 class="c-green">O(1) everywhere</h3><p class="muted">No loops over users or positions. Keepers batch work off-chain.</p></div>
-            <div class="card"><h3 class="c-cyan">One storage slot per asset</h3><p class="muted">σ², last update and flags packed into a single 256-bit slot; each repo in 2 to 3 slots.</p></div>
-            <div class="card"><h3 class="c-violet">Cheap math</h3><p class="muted">z = Φ⁻¹(1 − ε/2) precomputed, one fixed-point square root, 1 − e⁻ʰ ≈ h − h²/2 for small h.</p></div>
+            <div class="card"><h3 class="c-cyan">1 storage slot per asset</h3><p class="muted">σ², last update and flags packed into a single 256-bit slot; each repo in 2 to 3 slots.</p></div>
+            <div class="card"><h3 class="c-violet">Cheap math</h3><p class="muted">z = Φ⁻¹(1 − ε/2) precomputed, 1 fixed-point square root, 1 − e⁻ʰ ≈ h − h²/2 for small h.</p></div>
             <div class="card"><h3 class="c-amber">Custom errors and events</h3><p class="muted">No revert strings. Events feed the dashboard directly, so no paid indexer.</p></div>
           </div>
         </div>
@@ -433,7 +433,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
   <section>
     <div class="wrap">
       <div class="kicker">Tech stack</div>
-      <h2>Four languages, each with one clear job. All free.</h2>
+      <h2>4 languages, each with 1 clear job. All free.</h2>
       <div class="grid g4" style="margin-top:30px">
         <div class="card hover reveal"><h3 class="c-green">Solidity</h3><p class="muted">Solidity 0.8 · Foundry · OpenZeppelin · Solady · EIP-712 · ERC-20 / ERC-4626</p><p style="margin-top:10px;font-size:14px">Contracts, tests, gas</p></div>
         <div class="card hover reveal"><h3 class="c-cyan">Python</h3><p class="muted">pandas · NumPy · SciPy · web3.py</p><p style="margin-top:10px;font-size:14px">Research, stress replay, keeper bot, attack script</p></div>
@@ -453,7 +453,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
     <div class="wrap">
       <div class="kicker">The stochastic core</div>
       <h2>How much haircut is enough? I let probability decide.</h2>
-      <p class="lead">The lender's question: what is the chance that the collateral falls below the loan at any moment before I can sell it? If log-price is driftless Brownian motion, the reflection principle answers it in closed form.</p>
+      <p class="lead">The lender's question: what is the chance that the collateral falls below the loan at any moment before I can sell it? If log-price is driftless Brownian motion, the reflection principle answers it in closed form...</p>
       <div class="grid g2" style="margin-top:30px">
         <div class="card lit">
           <div class="formula">$$\mathbb{P}\Big(\min_{t\le T}\,[\ln S_t-\ln S_0]\le -h\Big)=2\,\Phi\!\Big(\frac{-h}{\sigma\sqrt{T}}\Big)=\varepsilon$$</div>
@@ -475,7 +475,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
     <div class="wrap">
       <div class="kicker">Try it</div>
       <h2>Haircut calculator</h2>
-      <p class="lead">Move the sliders. This runs the same formula the <code>requiredHaircut()</code> function will compute on-chain.</p>
+      <p class="lead">Move the sliders. This runs the same formula the <code>requiredHaircut()</code> function will compute on-chain...</p>
       <div class="grid g2 calc" style="margin-top:26px">
         <div class="card">
           <label for="sSig">EWMA volatility σ (annualized) <b id="vSig"></b></label><input type="range" id="sSig" min="5" max="200" value="55">
@@ -520,7 +520,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
     <div class="wrap">
       <div class="kicker">Supporting empirical analysis</div>
       <h2>Fewer unnecessary liquidations, at a price I state openly.</h2>
-      <p class="lead">Three pieces of evidence, all seeded and reproducible from the repo: a Monte Carlo check of the formula, a real-data procyclicality test, and a 40-run stress replay against a naive vault.</p>
+      <p class="lead">3 pieces of evidence, all seeded and reproducible from the repo: a Monte Carlo check of the formula, a real-data procyclicality test, and a 40-run stress replay against a naive vault...</p>
       <div class="grid g3" style="margin-top:30px">
         <div class="card reveal"><h3 class="c-green">Unnecessary liquidations</h3><p class="muted">A position liquidated even though, had it been held, the collateral would still have covered the debt. <b style="color:var(--text)">Goal: clearly fewer.</b></p></div>
         <div class="card reveal"><h3 class="c-cyan">Lender losses</h3><p class="muted">Shortfall when sale proceeds fall below the debt, plus any underwater position at the end. <b style="color:var(--text)">Goal: no higher.</b></p></div>
@@ -560,8 +560,8 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
   <section>
     <div class="wrap">
       <div class="kicker">Evidence 3 · The October 10 test</div>
-      <h2>A bad price print hits both vaults. Only one panics.</h2>
-      <p class="lead">A real flash crash of about 16%, plus one thin venue printing 35% below the market for 45 minutes.</p>
+      <h2>A bad price print hits both vaults. Only 1 panics.</h2>
+      <p class="lead">A real flash crash of about 16%, plus 1 thin venue printing 35% below the market for 45 minutes...</p>
       <div class="grid g2" style="margin-top:24px">
         <div class="card"><div class="chartbox"><canvas id="chOracle" aria-label="Price seen by each vault's oracle"></canvas></div></div>
         <div class="card"><div class="chartbox"><canvas id="chLiq" aria-label="Borrowers force-liquidated over time"></canvas></div></div>
@@ -577,7 +577,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
   <section>
     <div class="wrap">
       <div class="kicker">The research question</div>
-      <h2>Four stress scenarios, 40 runs each, 2,000 borrowers.</h2>
+      <h2>4 stress scenarios, 40 runs each, 2,000 borrowers.</h2>
       <div class="grid g2" style="margin-top:20px">
         <div class="card"><div class="chartbox" style="height:560px"><canvas id="chReplay" aria-label="Unnecessary liquidations by scenario"></canvas></div></div>
         <div>
@@ -613,7 +613,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
         <tr><td class="c-cyan">Borrowers</td><td>2,000 per run · loan use 55% to 95% of max · 50% of called borrowers top up to health 1.25</td></tr>
         <tr><td class="c-cyan">Market</td><td>Fire-sale discount 0.30 × value sold / book · permanent impact 0.15 · decays over about 12h</td></tr>
         <tr><td class="c-violet">Scenarios</td><td>Stylized shapes of the 2020, 2022 and 2025 episodes plus a no-recovery control, 40 seeds each, same noise for both rules. Not tick data; the real-data replay (FRED, Binance, Dune) ships December 16.</td></tr>
-        <tr><td class="c-pink">Naive vault</td><td>EWMA margin with no floor · one price venue · instant full liquidation</td></tr>
+        <tr><td class="c-pink">Naive vault</td><td>EWMA margin with no floor · 1 price venue · instant full liquidation</td></tr>
       </tbody></table></div>
     </div>
   </section>
@@ -627,7 +627,12 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
     <div class="wrap">
       <div class="kicker">Presented December 7, 2026 · MGT 4074</div>
       <h2>The presentation</h2>
-      <p class="lead">Six minutes, eleven slides, three backup slides for Q&amp;A. Use <span class="kbd">←</span><span class="kbd">→</span> to move between slides and <span class="kbd">F</span> for fullscreen.</p>
+      <p class="lead" style="max-width:none">6 minutes, 11 slides, 3 backup slides for Q&amp;A. Use <span class="kbd">←</span><span class="kbd">→</span> to move between slides and <span class="kbd">F</span> for fullscreen...</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
+        <a class="btn primary" href="assets/Plimsoll_Slides.pdf" target="_blank" rel="noopener">Open PDF ↗</a>
+        <a class="btn" href="assets/Plimsoll_Slides.pptx" download>Download PowerPoint</a>
+        <a class="btn" href="assets/Plimsoll_Slides.pdf" download>Download PDF</a>
+      </div>
       <div class="deck" id="deck" tabindex="0" aria-roledescription="carousel" aria-label="PLIMSOLL presentation slides" style="margin-top:26px">
         <div class="hit prev" id="deckHitPrev" aria-hidden="true"><span>←</span></div>
         <div class="hit next" id="deckHitNext" aria-hidden="true"><span>→</span></div>
@@ -643,11 +648,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
         <button class="btn sm" id="deckFull">⛶ Fullscreen</button>
       </div>
       <h3 style="margin:56px 0 6px">Full deck as PDF</h3>
-      <p class="muted">Scroll through every slide, or grab a copy.</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 24px">
-        <a class="btn primary" href="assets/Plimsoll_Slides.pdf" target="_blank" rel="noopener">Open PDF ↗</a>
-        <a class="btn" href="assets/Plimsoll_Slides.pptx" download>Download PowerPoint</a>
-      </div>
+      <p class="muted" style="margin-bottom:20px">Scroll through all 14 slides in 1 place...</p>
       <div class="slideframe"><iframe src="assets/Plimsoll_Slides.pdf#view=FitH" title="PLIMSOLL presentation slides (PDF)"></iframe></div>
       <p class="note">If the viewer doesn't load on your device, use "Open PDF".</p>
     </div>
@@ -662,7 +663,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
     <div class="wrap">
       <div class="kicker">Demo video · premieres with the final submission</div>
       <h2>Watch the naive vault panic.<br><span class="c-green">Watch PLIMSOLL hold.</span></h2>
-      <p class="lead" style="margin:0 auto">A live side-by-side on Ethereum Sepolia: the same oracle attack hits both vaults, with real testnet USDC on the line.</p>
+      <p class="lead" style="margin:0 auto">A live side-by-side on Ethereum Sepolia: the same oracle attack hits both vaults, with real testnet USDC on the line...</p>
       <div class="count" data-countdown></div>
       <p class="muted">Countdown to <b style="color:var(--text)">Wednesday, December 16, 2026 · 5:30 PM ET</b></p>
     </div>
@@ -671,7 +672,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
     <div class="wrap">
       <div class="kicker">What you'll see</div>
       <div class="grid g3">
-        <div class="card hover"><div class="badge c-cyan">01</div><h3>Open a repo</h3><p class="muted">Connect MetaMask, post tokenized collateral, get testnet USDC in one atomic transaction, with the live haircut breakdown on screen.</p></div>
+        <div class="card hover"><div class="badge c-cyan">01</div><h3>Open a repo</h3><p class="muted">Connect MetaMask, post tokenized collateral, get testnet USDC in 1 atomic transaction, with the live haircut breakdown on screen.</p></div>
         <div class="card hover"><div class="badge c-pink">02</div><h3>Attack the oracle</h3><p class="muted">The keeper pushes a thin pool 35% off-market. The naive vault reads it and liquidates everyone; my median-of-3 oracle throws it out.</p></div>
         <div class="card hover"><div class="badge c-green">03</div><h3>Replay a crisis</h3><p class="muted">A 2022-style stress compressed into 90 seconds, both vaults side by side: margin calls, cure windows, partial auctions.</p></div>
       </div>
@@ -687,7 +688,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
     <div class="wrap">
       <div class="kicker">Full write-up · dropping December 16</div>
       <h2>Margin crises are driven by <span class="c-green">margin rules</span>, not just leverage.</h2>
-      <p class="lead" style="margin:0 auto">The complete report: derivations, contract design, every test, the gas table, and the real-data replay of 2020, 2022 and 2025.</p>
+      <p class="lead" style="margin:0 auto">The complete report: derivations, contract design, every test, the gas table, and the real-data replay of 2020, 2022 and 2025...</p>
       <div class="count" data-countdown></div>
       <p class="muted">Countdown to <b style="color:var(--text)">Wednesday, December 16, 2026 · 5:30 PM ET</b></p>
     </div>
@@ -697,11 +698,11 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       <div class="kicker">Inside the report</div>
       <ul class="toc card">
         <li><b>01</b><span>The problem: Robinhood 2021, UK gilts 2022, October 10, 2025, and why margin keeps breaking</span></li>
-        <li><b>02</b><span>Design: four mechanisms and how they fit together</span></li>
+        <li><b>02</b><span>Design: 4 mechanisms and how they fit together</span></li>
         <li><b>03</b><span>The math: reflection-principle haircut, the anti-procyclical floor, the weekend gap term</span></li>
         <li><b>04</b><span>The contracts: all 15 functions, state machine, gas table, invariant tests, Slither results</span></li>
         <li><b>05</b><span>Evidence: Monte Carlo (GBM, Merton, Heston), real-data procyclicality, stress replays</span></li>
-        <li><b>06</b><span>The research question answered: three metrics, honest trade-offs, limits</span></li>
+        <li><b>06</b><span>The research question answered: 3 metrics, honest trade-offs, limits</span></li>
         <li><b>07</b><span>Who would use it, and how it relates to the SEC Treasury clearing mandate</span></li>
       </ul>
     </div>
@@ -715,8 +716,8 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
   <section>
     <div class="wrap">
       <div class="kicker">Open source</div>
-      <h2>Everything is in one public repo.</h2>
-      <p class="lead">Contracts, simulation, research, keeper and dashboard, with data snapshots so every number on this site can be reproduced.</p>
+      <h2>Everything is in 1 public repo.</h2>
+      <p class="lead">Contracts, simulation, research, keeper and dashboard, with data snapshots so every number on this site can be reproduced...</p>
       <div style="margin:24px 0"><a class="btn primary" href="https://github.com/anay-a-joshi/anti-procyclical-margin" target="_blank" rel="noopener">github.com/anay-a-joshi/anti-procyclical-margin ↗</a></div>
       <div class="grid g2">
         <div>
@@ -762,7 +763,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       <p>Margin That Doesn't Panic. Named after the Plimsoll line, the public mark on a ship's hull that shows how much load is safe.</p>
     </div>
     <div>
-      <b style="color:var(--text)">Anay A. Joshi</b><br>MS Quantitative &amp; Computational Finance, Georgia Tech<br>MGT 4074 Fintech &amp; Crypto Tokens · Prof. Pauline Liang · Fall 2026<br><a href="https://github.com/anay-a-joshi" target="_blank" rel="noopener">github.com/anay-a-joshi</a>
+      <b style="color:var(--text)">Anay A. Joshi</b><br>Georgia Tech<br>MGT 4074 Fintech &amp; Crypto Tokens · Prof. Pauline Liang · Fall 2026<br><a href="https://github.com/anay-a-joshi" target="_blank" rel="noopener">github.com/anay-a-joshi</a>
     </div>
     <div>
       Educational project on the Sepolia testnet only. No real funds. Not financial advice.<br><br>
@@ -817,7 +818,7 @@ document.getElementById("tickerRun").innerHTML = tickerHtml + tickerHtml;
 
 const CONTRACTS = [
   { name: "Engine", sub: "Positions and atomic settlement", color: "green", fns: [
-    ["openRepo", "(collateralAsset, collateralAmt, cashAmt, maturity, lender)", "Atomic DvP: collateral moves into escrow and USDC to the borrower in one transaction. Reverts unless collateral × (1 − haircut) ≥ cash."],
+    ["openRepo", "(collateralAsset, collateralAmt, cashAmt, maturity, lender)", "Atomic DvP: collateral moves into escrow and USDC to the borrower in 1 transaction. Reverts unless collateral × (1 − haircut) ≥ cash."],
     ["closeRepo", "(repoId)", "Borrower repays cash plus accrued interest; collateral returns in the same transaction."],
     ["substituteCollateral", "(repoId, newAsset, newAmt)", "Swap collateral atomically if the new asset passes the haircut check."],
     ["addCollateral", "(repoId, amt)", "Top up a position. This is how a borrower cures a margin call."],
@@ -826,7 +827,7 @@ const CONTRACTS = [
   ]},
   { name: "Margin", sub: "The risk rule", color: "cyan", fns: [
     ["requiredHaircut", "(asset, nowTs) view", "Computes h = z·σ_eff·√T and returns the haircut 1 − e⁻ʰ with its components, so anyone can check it."],
-    ["updateVol", "(asset, newReturn)", "EWMA variance update, at most once per interval, stored in one packed slot. Applies the floor and speed limit."],
+    ["updateVol", "(asset, newReturn)", "EWMA variance update, at most once per interval, stored in 1 packed slot. Applies the floor and speed limit."],
   ]},
   { name: "Oracle", sub: "The price", color: "violet", fns: [
     ["getPrice", "(asset) view", "Median of fresh sources. Drops any source too far from the median; flags if fewer than 2 agree."],
@@ -915,7 +916,7 @@ function buildResearchCharts() {
 
   const hourLabels = RESULTS.C_naive.hours.map(h => Number.isInteger(h) ? (h - 60) + "h" : "");
   new Chart(chOracle, { type: "line", data: { labels: hourLabels, datasets: [
-    { label: "Naive vault's oracle (one venue)", data: RESULTS.C_naive.oracle, borderColor: NEON.pink, pointRadius: 0, borderWidth: 2 },
+    { label: "Naive vault's oracle (1 venue)", data: RESULTS.C_naive.oracle, borderColor: NEON.pink, pointRadius: 0, borderWidth: 2 },
     { label: "My median-of-3 oracle", data: RESULTS.C_engine.oracle, borderColor: NEON.green, pointRadius: 0, borderWidth: 2 },
   ]}, options: baseOptions("Price each vault sees (start = 1.00)", "Hours from the crash", "Price (relative)", { scales: undefined }) });
   chOracleFix();
@@ -923,7 +924,7 @@ function buildResearchCharts() {
   new Chart(chLiq, { type: "line", data: { labels: hourLabels, datasets: [
     { label: "Naive vault", data: RESULTS.C_naive.liq, borderColor: NEON.pink, pointRadius: 0, borderWidth: 2.5, stepped: true },
     { label: "PLIMSOLL", data: RESULTS.C_engine.liq, borderColor: NEON.green, pointRadius: 0, borderWidth: 2.5, stepped: true },
-  ]}, options: baseOptions("Borrowers force-liquidated (one run)", "Hours from the crash", "% of 2,000 borrowers") });
+  ]}, options: baseOptions("Borrowers force-liquidated (1 run)", "Hours from the crash", "% of 2,000 borrowers") });
 
   const getRow = (sc, rule) => RESULTS.replay.find(r => r.scenario === sc && r.rule === rule);
   const scenarioNames = { A: "A · Crypto crash (2020-style)", B: "B · Bond spiral (2022 gilt-style)", C: "C · Flash crash + bad print (2025)", D: "D · Crash, no recovery (control)" };

@@ -22,11 +22,15 @@ A transparent, crash-resistant margin and settlement engine for 24/7 tokenized m
   <img src="https://img.shields.io/badge/cost-%240-00F0A0" alt="Total cost $0">
 </p>
 
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=anay-a-joshi&color=green" alt="Profile Views">
+</p>
+
 ---
 
 **Course:** MGT 4074 Fintech & Crypto Tokens, Georgia Tech Scheller College of Business, Fall 2026
 **Instructor:** Prof. Pauline Liang
-**Author:** Anay A. Joshi, MS Quantitative & Computational Finance (individual project, approved by Prof. Liang)
+**Author:** Anay A. Joshi, Georgia Tech (individual project, approved by Prof. Liang)
 **Track:** Option 1, build a smart contract, with a supporting empirical analysis
 **Presented:** December 7, 2026 · **Final submission:** December 16, 2026
 
@@ -36,7 +40,7 @@ A transparent, crash-resistant margin and settlement engine for 24/7 tokenized m
 
 The Plimsoll line is the mark painted on the side of a ship's hull: a circle with a horizontal line through it. It shows how deep a ship can safely sit in the water, which means how much cargo it can safely carry. It is named after Samuel Plimsoll, the British MP who campaigned against overloaded "coffin ships" that sank with their crews. Britain made the mark mandatory in 1876.
 
-Three things about that mark are exactly what I think margin should be:
+4 things about that mark are exactly what I think margin should be:
 
 | The Plimsoll line | PLIMSOLL margin |
 |---|---|
@@ -55,7 +59,7 @@ Every recent market blow-up was, at its core, a margin failure.
 
 | Episode | What happened | Lesson |
 |---|---|---|
-| **Robinhood / GameStop, Jan 2021** | Robinhood's clearinghouse deposit requirement rose from $124M to $3.7B in one week. With about $696M on hand, it halted buying of volatile stocks. | Opaque, discretionary margin that jumps overnight |
+| **Robinhood / GameStop, Jan 2021** | Robinhood's clearinghouse deposit requirement rose from $124M to $3.7B in 1 week. With about $696M on hand, it halted buying of volatile stocks. | Opaque, discretionary margin that jumps overnight |
 | **UK gilts / LDI, Sept 2022** | Margin calls forced pension funds to sell gilts. Selling pushed yields higher, which triggered more calls, until the Bank of England stepped in. | Procyclical margin turns a shock into a spiral |
 | **Crypto, Oct 10, 2025** | Over $19B of leveraged positions liquidated in about a day across 1.6M+ accounts. A single-venue oracle priced USDe as low as $0.65 and amplified the cascade. | Transparent and instant, but fragile |
 
@@ -63,12 +67,12 @@ TradFi margin is opaque and slow. Crypto margin is transparent and fast, but fra
 
 ## The innovation
 
-None of these mechanisms is entirely new on its own. My contribution is integrating them into **one unified, testable margin-management system**, and measuring whether it works.
+None of these mechanisms is entirely new on its own. My contribution is integrating them into **1 unified, testable margin-management system**, and measuring whether it works.
 
 1. **Probability-calibrated, anti-procyclical haircut.** Set from a first-passage (reflection principle) bound, with a volatility floor and a speed limit.
 2. **Multi-source median oracle.** Chainlink, an EIP-712 signed feed and an on-chain TWAP, with deviation and staleness guards and a circuit breaker.
 3. **Cure window, then partial Dutch auction.** Borrowers get time to top up. If they don't, only enough collateral is sold to restore health, never below a reserve price. No auto-deleveraging.
-4. **Atomic delivery-versus-payment, 24/7.** Tokenized Treasury notes and crypto collateral against Circle testnet USDC, settled in one transaction or not at all.
+4. **Atomic delivery-versus-payment, 24/7.** Tokenized Treasury notes and crypto collateral against Circle testnet USDC, settled in 1 transaction or not at all.
 
 **Why blockchain:** atomic DvP removes settlement risk, settlement runs 24/7, and the margin rule is public and verifiable.
 
@@ -76,7 +80,7 @@ None of these mechanisms is entirely new on its own. My contribution is integrat
 
 > Can my system reduce unnecessary forced liquidations during market stress without increasing lender losses or imposing excessive borrowing costs?
 
-I measure all three against a naive margin vault, replaying 2020-, 2022- and 2025-style stress episodes.
+I measure all 3 against a naive margin vault, replaying 2020-, 2022- and 2025-style stress episodes.
 
 ---
 
@@ -87,7 +91,7 @@ The course requires at least 2N functions, where N is the group size. I work alo
 ### Engine: positions and atomic settlement
 | Function | What it does |
 |---|---|
-| `openRepo(collateralAsset, collateralAmt, cashAmt, maturity, lender)` | Atomic DvP: collateral into escrow, USDC to the borrower, one transaction. Reverts unless collateral × (1 − haircut) ≥ cash |
+| `openRepo(collateralAsset, collateralAmt, cashAmt, maturity, lender)` | Atomic DvP: collateral into escrow, USDC to the borrower, 1 transaction. Reverts unless collateral × (1 − haircut) ≥ cash |
 | `closeRepo(repoId)` | Borrower repays cash plus interest; collateral returns in the same transaction |
 | `substituteCollateral(repoId, newAsset, newAmt)` | Swap collateral atomically if the new asset passes the haircut check |
 | `addCollateral(repoId, amt)` | Top up a position; this is how a borrower cures a margin call |
@@ -98,7 +102,7 @@ The course requires at least 2N functions, where N is the group size. I work alo
 | Function | What it does |
 |---|---|
 | `requiredHaircut(asset, nowTs)` *view* | Computes h = z·σ_eff·√T and returns the haircut 1 − e⁻ʰ with its components |
-| `updateVol(asset, newReturn)` | Rate-limited EWMA volatility update in one packed storage slot; applies the floor and speed limit |
+| `updateVol(asset, newReturn)` | Rate-limited EWMA volatility update in 1 packed storage slot; applies the floor and speed limit |
 
 ### Oracle: the price
 | Function | What it does |
@@ -115,9 +119,9 @@ The course requires at least 2N functions, where N is the group size. I work alo
 | `liquidate(repoId)` | After the window: partial Dutch auction for just enough collateral, with a reserve price |
 | `bid(auctionId, maxAmount)` | Buy collateral at the falling auction price; the lender is repaid first |
 
-**Also on-chain:** `kTNOTE` (ERC-20 tokenized T-note), mock WETH, Circle testnet USDC, and `NaiveVault`, a baseline with the same interface and naive rules (EWMA margin with no floor, one price venue, instant full liquidation).
+**Also on-chain:** `kTNOTE` (ERC-20 tokenized T-note), mock WETH, Circle testnet USDC, and `NaiveVault`, a baseline with the same interface and naive rules (EWMA margin with no floor, 1 price venue, instant full liquidation).
 
-**Low-gas design:** every function is O(1) with no loops over users; per-asset risk state is packed into one 256-bit slot; z is precomputed; custom errors instead of revert strings; events instead of a paid indexer.
+**Low-gas design:** every function is O(1) with no loops over users; per-asset risk state is packed into a single 256-bit slot; z is precomputed; custom errors instead of revert strings; events instead of a paid indexer.
 
 **Invariants to be proven with Foundry tests:** neither side of a repo ever holds both cash and collateral; escrow always equals the sum over open repos; a Healthy repo always satisfies the margin rule at its last check; the circuit breaker never blocks repayment or top-ups; an auction never sells below its reserve.
 
@@ -171,7 +175,7 @@ Honest limits: the speed limit caps a 5-day rise at 1.61× by design; slow-build
 
 Borrowing cost: +$3.92 of collateral per $100 borrowed for crypto and +$0.51 for tokenized T-notes, in calm markets.
 
-**My answer so far: mostly yes.** Unnecessary liquidations fall in all four scenarios (and in 155 of 160 runs). Lender losses are lower or within 1 bp in three of four. A fast, one-way 2020-style crash costs lenders 14 bps more, which is the measured price of a cure window.
+**My answer so far: mostly yes.** Unnecessary liquidations fall in all 4 scenarios (and in 155 of 160 runs). Lender losses are lower or within 1 bp in 3 of 4. A fast, one-way 2020-style crash costs lenders 14 bps more, which is the measured price of a cure window.
 
 **What the replay taught me:** my first design (a fixed 4-hour cure window) lost lenders 142 bps in scenario A. The fix uses the same formula: the cure window may spend only its own slice of the haircut, and once the cushion shrinks to what the 1-hour auction needs, e^(z·σ·√1h), the auction starts early. Losses fell to 15 bps.
 
@@ -222,7 +226,7 @@ cd research
 python margin_lab.py results data/vix.csv
 ```
 
-It takes about two minutes and rewrites the CSVs in `research/results/`:
+It takes about 2 minutes and rewrites the CSVs in `research/results/`:
 `a3_monte_carlo.csv`, `a1_vix_haircuts.csv`, `a1_vix_episodes.csv`, `a4_replay_summary.csv`, `a4_replay_all_seeds.csv`.
 
 ## Tech stack (all free)
