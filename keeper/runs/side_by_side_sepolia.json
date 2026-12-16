@@ -1,0 +1,30 @@
+{
+  "network": "sepolia",
+  "median_price": 1404.6251,
+  "attacked_twap": 910.0325000398773,
+  "twap_accepted_by_plimsoll": false,
+  "repos_per_vault": 5,
+  "naive_liquidated": 5,
+  "plimsoll_margin_called": 0,
+  "engine_repo_ids": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "naive_repo_ids": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "plimsoll_states": [
+    "Healthy",
+    "Healthy",
+    "Healthy",
+    "Healthy",
+    "Healthy"
+  ]
+}

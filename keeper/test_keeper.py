@@ -79,6 +79,8 @@ if __name__ == "__main__":
     loader = unittest.TestLoader()
     suite.addTests(loader.loadTestsFromTestCase(OffChainMathTests))
     suite.addTests(loader.loadTestsFromTestCase(OnChainTests))
-    unittest.TextTestRunner(verbosity=0, stream=open("/dev/null", "w")).run(suite)
-    print(f"Unit Tests Passed: {RESULTS['passed']}, Failed: {RESULTS['failed']}")
+    outcome = unittest.TextTestRunner(verbosity=0, stream=open("/dev/null", "w")).run(suite)
+    # So, tests 3 and 4 need a local Anvil chain; without one they are skipped, not failed
+    skipped_count = suite.countTestCases() - RESULTS['passed'] - RESULTS['failed']
+    print(f"Unit Tests Passed: {RESULTS['passed']}, Failed: {RESULTS['failed']}, Skipped: {skipped_count} (Need A Local Anvil Chain)")
     print("Final Conclusion: Keeper Logic Verified")

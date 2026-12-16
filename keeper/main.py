@@ -11,6 +11,7 @@
 #   python main.py --stage attack   --network local   push the thin pool 35% off-market
 #   python main.py --stage restore  --network local   put the thin pool back
 #   python main.py --stage demo     --network local   the full side-by-side demo
+#   python main.py --stage demo-finish --network sepolia  finish a demo that was cut off after the attack
 #   python main.py --stage crash    --network local   a real 15% crash: margin call, cure window, partial auction
 # ==========================================================================
 
@@ -51,7 +52,7 @@ def show_status(chain: PlimsollChain) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="PLIMSOLL keeper, attack script and side-by-side demo")
-    parser.add_argument("--stage", required=True, choices=["export-abi", "status", "keeper", "once", "attack", "restore", "demo", "crash"])
+    parser.add_argument("--stage", required=True, choices=["export-abi", "status", "keeper", "once", "attack", "restore", "demo", "demo-finish", "crash"])
     parser.add_argument("--network", default="local", choices=["local", "sepolia"])
     parser.add_argument("--repos", type=int, default=5, help="repo pairs in the demo")
     args = parser.parse_args()
@@ -88,9 +89,10 @@ def main() -> None:
         banner(1, "Restore The Thin Pool")
         OracleAttack(chain).restore_pool(KeeperBot(chain).price_feed.eth_usd_wad())
         print("Final Conclusion: Thin Pool Back At The Reference Price")
-    elif args.stage == "demo":
+    elif args.stage in ("demo", "demo-finish"):
         banner(1, "Side-By-Side Oracle Attack Demo")
-        result = SideBySideDemo(chain, repo_count=args.repos).run()
+        demo = SideBySideDemo(chain, repo_count=args.repos)
+        result = demo.run() if args.stage == "demo" else demo.resume()
         print(f"  naive vault liquidated = {result['naive_liquidated']} of {result['repos_per_vault']}")
         print(f"  plimsoll margin calls = {result['plimsoll_margin_called']} of {result['repos_per_vault']}")
         print(f"  plimsoll accepted bad twap = {result['twap_accepted_by_plimsoll']}")

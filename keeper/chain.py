@@ -8,11 +8,14 @@
 # ==========================================================================
 
 import json
+import time
 from pathlib import Path
 
+import requests
 from eth_account import Account
 from web3 import Web3
 from web3.contract import Contract
+from web3.providers.rpc.utils import REQUEST_RETRY_ALLOWLIST, ExceptionRetryConfiguration
 
 from config import KeeperSettings, PROJECT_ROOT
 
@@ -54,7 +57,17 @@ class PlimsollChain:
 
     def __init__(self, settings: KeeperSettings):
         self.settings = settings
-        self.web3_client = Web3(Web3.HTTPProvider(settings.rpc_url, request_kwargs={"timeout": 60}))
+        # So, a public RPC drops idle connections (for example during the 5-minute TWAP wait); I retry reads.
+        # Sending is left out of the automatic retry on purpose: send() below handles it so a retry never double-sends.
+        retry_policy = ExceptionRetryConfiguration(
+            errors=(ConnectionError, requests.exceptions.ConnectionError, requests.exceptions.Timeout, requests.exceptions.HTTPError),
+            retries=6,
+            backoff_factor=0.5,
+            method_allowlist=[method for method in REQUEST_RETRY_ALLOWLIST if method != "eth_sendRawTransaction"],
+        )
+        self.web3_client = Web3(
+            Web3.HTTPProvider(settings.rpc_url, request_kwargs={"timeout": 60}, exception_retry_configuration=retry_policy)
+        )
         if not self.web3_client.is_connected():
             raise SystemExit(f"Oops! Cannot reach the RPC at {settings.rpc_url}")
         if not settings.deployment_file.exists():
@@ -85,9 +98,23 @@ class PlimsollChain:
                 "chainId": self.settings.chain_id,
             }
         )
-        transaction["gas"] = int(self.web3_client.eth.estimate_gas(transaction) * gas_cushion)
+        # So, gas can depend on the block a transaction lands in (a TWAP poke may open a new ring-buffer slot),
+        # so I add a fixed 60k on top of the 25% cushion; on Sepolia this costs a fraction of a cent
+        transaction["gas"] = int(self.web3_client.eth.estimate_gas(transaction) * gas_cushion) + 60_000
         signed_transaction = signer.sign_transaction(transaction)
-        tx_hash = self.web3_client.eth.send_raw_transaction(signed_transaction.raw_transaction)
+        # Let's send it; if the connection drops, the same signed bytes are resent (same hash, so never a double-spend)
+        tx_hash = signed_transaction.hash
+        for attempt_number in range(4):
+            try:
+                self.web3_client.eth.send_raw_transaction(signed_transaction.raw_transaction)
+                break
+            except (ConnectionError, requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+                time.sleep(2 * (attempt_number + 1))
+            except Exception as send_error:  # the first attempt already reached the node
+                message = str(send_error).lower()
+                if "already known" in message or "nonce too low" in message:
+                    break
+                raise
         receipt = self.web3_client.eth.wait_for_transaction_receipt(tx_hash, timeout=300)
         if receipt["status"] != 1:
             raise RuntimeError(f"Oops! Transaction failed: {tx_hash.hex()}")

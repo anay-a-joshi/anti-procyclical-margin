@@ -51,6 +51,10 @@ class OracleAttack:
         if target_base >= reserve_base:
             return
         quote_in = k_product // target_base - reserve_quote
+        # So, if the pool is already within 0.5% of the reference, there is nothing to restore
+        if quote_in <= reserve_quote // 200:
+            self.log(f"  thin pool already at reference = {pool.functions.spotPriceWad().call() / WAD:.6f}")
+            return
         usdc = self.chain["usdc"]
         self.chain.send(usdc.functions.faucet(self.attacker.address, min(quote_in, 1_000_000 * USDC_UNIT)), self.attacker)
         self.chain.send(usdc.functions.approve(pool.address, 2**256 - 1), self.attacker)
@@ -121,9 +125,29 @@ class SideBySideDemo:
             naive_repo_ids.append(naive.events.RepoOpened().process_receipt(naive_receipt, errors=DISCARD)[0]["args"]["repoId"])
             self.log(f"  loans opened = borrower {index + 1}, {loan_cash / USDC_UNIT:.6f} USDC in each vault")
 
-        # Step 3: the attack, then let the TWAP window fill and keep the honest feed fresh
+        # Step 3: the attack, then let the TWAP window fill
         self.attack.push_pool_down(0.35)
         self.attack.wait_for_twap()
+        return self.finish(market_price, engine_repo_ids, naive_repo_ids)
+
+    def resume(self) -> dict:
+        # So, if the run was cut off after the loans and the attack, I pick up the last repo_count repos in each vault
+        engine, naive = self.chain["engine"], self.chain["naiveVault"]
+        engine_last, naive_last = engine.functions.nextRepoId().call() - 1, naive.functions.nextRepoId().call() - 1
+        if engine_last < self.repo_count or naive_last < self.repo_count:
+            raise SystemExit("Oops! Not enough repos to resume; run --stage demo first")
+        engine_repo_ids = list(range(engine_last - self.repo_count + 1, engine_last + 1))
+        naive_repo_ids = list(range(naive_last - self.repo_count + 1, naive_last + 1))
+        self.log(f"  resuming with plimsoll repos {engine_repo_ids} and naive repos {naive_repo_ids}")
+        # Now I will make sure the pool has a fresh observation, so the TWAP covers the attacked price
+        self.chain.send(self.chain["ethPool"].functions.poke(), self.attack.attacker)
+        market_price = self.chain["ethFeed"].functions.latestRoundData().call()[1] * 10**10
+        return self.finish(market_price, engine_repo_ids, naive_repo_ids)
+
+    def finish(self, market_price: int, engine_repo_ids: list, naive_repo_ids: list) -> dict:
+        engine, naive, liquidator = self.chain["engine"], self.chain["naiveVault"], self.chain["liquidator"]
+        weth_address = self.chain["weth"].address
+        # Let's keep the honest signed feed fresh, then read what each source says
         self.keeper.push_price("weth", self.keeper.price_feed.eth_usd_wad())
         status = self.chain["oracle"].functions.oracleStatus(weth_address).call()
         self.log(f"  oracle sources = {[round(p / WAD, 2) for p in status[0]]}, accepted {status[2]}")
@@ -132,12 +156,15 @@ class SideBySideDemo:
         naive_liquidated, plimsoll_called = 0, 0
         liquidator_account = self.lender
         for engine_repo_id, naive_repo_id in zip(engine_repo_ids, naive_repo_ids):
-            naive_health = naive.functions.healthOf(naive_repo_id).call()[2]
-            if naive_health < WAD:
+            # So, only a still-Healthy repo can be acted on (this makes a resumed run safe to repeat)
+            naive_view = naive.functions.healthOf(naive_repo_id).call()
+            naive_health = naive_view[2]
+            if naive_view[3] == 1 and naive_health < WAD:
                 self.chain.send(naive.functions.liquidate(naive_repo_id), liquidator_account)
                 naive_liquidated += 1
-            engine_health = engine.functions.healthOf(engine_repo_id).call()[2]
-            if engine_health < WAD:
+            engine_view = engine.functions.healthOf(engine_repo_id).call()
+            engine_health = engine_view[2]
+            if engine_view[3] == 1 and engine_health < WAD:
                 self.chain.send(liquidator.functions.marginCall(engine_repo_id), liquidator_account)
                 plimsoll_called += 1
             self.log(
@@ -158,7 +185,13 @@ class SideBySideDemo:
         }
         self.chain.settings.output_folder.mkdir(parents=True, exist_ok=True)
         out_path = self.chain.settings.output_folder / f"side_by_side_{self.chain.settings.network}.json"
-        out_path.write_text(json.dumps(result, indent=2))
+        already_finished = naive_liquidated == 0 and all(naive.functions.healthOf(r).call()[3] == 4 for r in naive_repo_ids)
+        if already_finished and out_path.exists():
+            # So, a repeated run found these repos already handled; I keep the original result file
+            self.log(f"  these repos were already handled earlier; keeping {out_path.name}")
+            result = json.loads(out_path.read_text())
+        else:
+            out_path.write_text(json.dumps(result, indent=2))
 
         # Finally, put the pool back so the system is ready for the next run
         self.attack.restore_pool(market_price)
