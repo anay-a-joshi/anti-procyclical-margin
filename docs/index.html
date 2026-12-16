@@ -193,6 +193,12 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
 .vposter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:linear-gradient(rgba(7,8,13,.72),rgba(7,8,13,.88)),url("assets/proof/17_dashboard_side_by_side_live_attack.jpg") center/cover}
 .vplay{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--green);box-shadow:0 0 40px rgba(0,240,160,.55)}
 .vplay::after{content:"";margin-left:6px;border-left:26px solid var(--bg);border-top:16px solid transparent;border-bottom:16px solid transparent}
+.rviewer{border-radius:18px;border:1px solid var(--border);background:#1a1e27;overflow:hidden;box-shadow:0 0 60px rgba(0,240,160,.08)}
+.rbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--border);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--muted)}
+.rbar span{white-space:nowrap}.rbar span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rscroll{height:min(80vh,1000px);overflow-y:auto;overscroll-behavior:contain;padding:22px;display:flex;flex-direction:column;align-items:center;gap:18px;scrollbar-color:rgba(255,255,255,.25) transparent}
+.rscroll img{display:block;width:100%;max-width:900px;aspect-ratio:1500/1942;background:#fff;border-radius:4px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+@media(max-width:680px){.rscroll{padding:10px;gap:10px;height:72vh}}
 @media (prefers-reduced-motion: reduce){.ticker .run,.scan::after{animation:none}.reveal{opacity:1;transform:none}}
 </style>
 </head>
@@ -789,6 +795,35 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
   </section>
   <section>
     <div class="wrap">
+      <div class="kicker">Read it here</div>
+      <h2 style="margin-bottom:20px">All 17 pages, <span class="c-green">right on this page.</span></h2>
+      <div class="rviewer">
+        <div class="rbar"><span>PLIMSOLL_Report_Anay_Joshi.pdf</span><span id="report-page">Page 1 of 17</span></div>
+        <div class="rscroll" id="report-scroll">
+        <img src="assets/report/page-01.jpg" alt="Report page 1 of 17" loading="eager" data-page="1">
+        <img src="assets/report/page-02.jpg" alt="Report page 2 of 17" loading="eager" data-page="2">
+        <img src="assets/report/page-03.jpg" alt="Report page 3 of 17" loading="lazy" data-page="3">
+        <img src="assets/report/page-04.jpg" alt="Report page 4 of 17" loading="lazy" data-page="4">
+        <img src="assets/report/page-05.jpg" alt="Report page 5 of 17" loading="lazy" data-page="5">
+        <img src="assets/report/page-06.jpg" alt="Report page 6 of 17" loading="lazy" data-page="6">
+        <img src="assets/report/page-07.jpg" alt="Report page 7 of 17" loading="lazy" data-page="7">
+        <img src="assets/report/page-08.jpg" alt="Report page 8 of 17" loading="lazy" data-page="8">
+        <img src="assets/report/page-09.jpg" alt="Report page 9 of 17" loading="lazy" data-page="9">
+        <img src="assets/report/page-10.jpg" alt="Report page 10 of 17" loading="lazy" data-page="10">
+        <img src="assets/report/page-11.jpg" alt="Report page 11 of 17" loading="lazy" data-page="11">
+        <img src="assets/report/page-12.jpg" alt="Report page 12 of 17" loading="lazy" data-page="12">
+        <img src="assets/report/page-13.jpg" alt="Report page 13 of 17" loading="lazy" data-page="13">
+        <img src="assets/report/page-14.jpg" alt="Report page 14 of 17" loading="lazy" data-page="14">
+        <img src="assets/report/page-15.jpg" alt="Report page 15 of 17" loading="lazy" data-page="15">
+        <img src="assets/report/page-16.jpg" alt="Report page 16 of 17" loading="lazy" data-page="16">
+        <img src="assets/report/page-17.jpg" alt="Report page 17 of 17" loading="lazy" data-page="17">
+        </div>
+      </div>
+      <div class="row" style="margin-top:22px"><a class="btn primary" href="assets/PLIMSOLL_Report_Anay_Joshi.pdf" download>Download the report</a> <a class="btn" href="assets/PLIMSOLL_Report_Anay_Joshi.pdf" target="_blank" rel="noopener">Open in a new tab ↗</a></div>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
       <div class="kicker">Inside the report</div>
       <ul class="toc card">
         <li><b>01</b><span>The problem: Robinhood 2021, UK gilts 2022, October 10, 2025, and why margin keeps breaking</span></li>
@@ -1217,6 +1252,23 @@ renderMath();
   const ytButton = document.getElementById("video-yt");
   ytButton.href = "https://www.youtube.com/watch?v=" + clipId;
   ytButton.style.display = "";
+})();
+
+// --------------------------------------------------------------------------
+// Report viewer: let's keep "Page X of 17" in step with the scroll
+// --------------------------------------------------------------------------
+(function setUpReportViewer() {
+  const scroller = document.getElementById("report-scroll");
+  const label = document.getElementById("report-page");
+  if (!scroller || !label) return;
+  const pageImgs = Array.from(scroller.querySelectorAll("img[data-page]"));
+  function updatePageLabel() {
+    const top = scroller.getBoundingClientRect().top + scroller.clientHeight * 0.35;
+    let current = 1;
+    for (const im of pageImgs) { if (im.getBoundingClientRect().top <= top) current = Number(im.dataset.page); }
+    label.textContent = "Page " + current + " of " + pageImgs.length;
+  }
+  scroller.addEventListener("scroll", updatePageLabel, { passive: true });
 })();
 
 showTab(location.hash.slice(1) || "overview");

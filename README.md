@@ -51,6 +51,22 @@ A transparent, crash-resistant margin and settlement engine for 24/7 tokenized m
 
 <p align="center"><a href="https://anay-a-joshi.github.io/anti-procyclical-margin/#video"><b>▶ Watch the demo video</b></a>: the live oracle attack on Sepolia, end to end.</p>
 
+## Find it fast
+
+| I want to... | Go here | What is there |
+|---|---|---|
+| **See the whole project** | [Project site](https://anay-a-joshi.github.io/anti-procyclical-margin/) | 9 tabs: overview, system, math, research, slides, demo, demo video, report, code |
+| **Watch it run** | [Demo video](https://anay-a-joshi.github.io/anti-procyclical-margin/#video) | The live oracle attack on Sepolia, end to end |
+| **Try it myself** | [Live dashboard](https://anay-a-joshi.github.io/anti-procyclical-margin/app/) | Connect MetaMask on Sepolia, mint test tokens, open a repo |
+| **Read the report** | [Report on the site](https://anay-a-joshi.github.io/anti-procyclical-margin/#report) (scrollable) · [PDF in this repo](PLIMSOLL_Report_Anay_Joshi.pdf) | 17 pages: problem, design, math, contracts, every result |
+| **See the slides** | [Slides on the site](https://anay-a-joshi.github.io/anti-procyclical-margin/#slides) · [`Presentation Slides/`](Presentation%20Slides/) | The deck I presented on December 7 (PDF and PPTX) |
+| **Check the contracts** | [PlimsollEngine on Etherscan](https://sepolia.etherscan.io/address/0xeB808643199A68B7f552B9478D9f66278A2c6df1#code) · [all 12 addresses](#deployed-contracts-ethereum-sepolia) | Verified source, Read and Write tabs open to anyone |
+| **See the evidence** | [Proof gallery](#proof-screenshots) · [`screenshots/`](screenshots/) | 19 screenshots: tests, C++ and Python runs, deploy, Etherscan, dashboard |
+| **Check the numbers** | [Results](#results) · [`research/results/`](research/results/) · [`sim/results/`](sim/results/) · [`keeper/runs/`](keeper/runs/) | Every number in this README, as CSV or JSON |
+| **Read the code** | [`contracts/`](contracts/) · [`keeper/`](keeper/) · [`sim/`](sim/) · [`research/`](research/) · [`web/`](web/) | Solidity, Python keeper, C++17 engine, Python research, Next.js dashboard; each folder has its own README |
+| **Run it myself** | [Reproduce everything](#reproduce-everything) | Every command, from `forge test` to the Sepolia demo |
+| **Grade it** | [Rubric map](#how-this-project-maps-to-the-rubric) | Each rubric line and where its evidence is |
+
 ---
 
 ## Why "PLIMSOLL"?
@@ -350,7 +366,7 @@ anti-procyclical-margin/
 ├── sim/         # C++17 multithreaded Monte Carlo (GBM, Merton, Heston) and cascade simulator
 ├── research/    # Python reference model, VIX data, stress replay, real-data replay (Binance + FRED)
 ├── web/         # Next.js + TypeScript + viem wallet dashboard (static export into docs/app)
-├── docs/        # GitHub Pages site (8 tabs) + dashboard at docs/app
+├── docs/        # GitHub Pages site (9 tabs, incl. the demo video and the scrollable report) + dashboard at docs/app
 ├── Presentation Slides/   # the slides I presented on Dec 7
 ├── screenshots/           # 19 screenshots: tests, C++ and Python runs, the Sepolia deploy, Etherscan, the dashboard
 └── PLIMSOLL_Report_Anay_Joshi.pdf    # the final report (17 pages)
