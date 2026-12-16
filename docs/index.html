@@ -696,8 +696,28 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       </div>
       <h3 style="margin:56px 0 6px">Full deck as PDF</h3>
       <p class="muted" style="margin-bottom:20px">Scroll through all 16 slides in 1 place...</p>
-      <div class="slideframe"><iframe src="assets/Plimsoll_Slides.pdf#view=FitH" title="PLIMSOLL presentation slides (PDF)"></iframe></div>
-      <p class="note">If the viewer doesn't load on your device, use "Open PDF".</p>
+      <div class="rviewer">
+        <div class="rbar"><span>Plimsoll_Slides.pdf</span><span id="slides-page">Slide 1 of 16</span></div>
+        <div class="rscroll" id="slides-scroll">
+          <img src="assets/slides/slide-01.jpg" alt="Slide 1 of 16" loading="lazy" data-page="1" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-02.jpg" alt="Slide 2 of 16" loading="lazy" data-page="2" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-03.jpg" alt="Slide 3 of 16" loading="lazy" data-page="3" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-04.jpg" alt="Slide 4 of 16" loading="lazy" data-page="4" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-05.jpg" alt="Slide 5 of 16" loading="lazy" data-page="5" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-06.jpg" alt="Slide 6 of 16" loading="lazy" data-page="6" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-07.jpg" alt="Slide 7 of 16" loading="lazy" data-page="7" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-08.jpg" alt="Slide 8 of 16" loading="lazy" data-page="8" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-09.jpg" alt="Slide 9 of 16" loading="lazy" data-page="9" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-10.jpg" alt="Slide 10 of 16" loading="lazy" data-page="10" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-11.jpg" alt="Slide 11 of 16" loading="lazy" data-page="11" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-12.jpg" alt="Slide 12 of 16" loading="lazy" data-page="12" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-13.jpg" alt="Slide 13 of 16" loading="lazy" data-page="13" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-14.jpg" alt="Slide 14 of 16" loading="lazy" data-page="14" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-15.jpg" alt="Slide 15 of 16" loading="lazy" data-page="15" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+          <img src="assets/slides/slide-16.jpg" alt="Slide 16 of 16" loading="lazy" data-page="16" style="aspect-ratio:1920/1081;max-width:1000px;border-radius:8px">
+        </div>
+      </div>
+      <div class="row" style="margin-top:18px"><a class="btn primary" href="assets/Plimsoll_Slides.pdf" download>Download the slides (PDF)</a> <a class="btn" href="assets/Plimsoll_Slides.pdf" target="_blank" rel="noopener">Open in a new tab ↗</a></div>
     </div>
   </section>
 </div>
@@ -1259,19 +1279,19 @@ renderMath();
 // --------------------------------------------------------------------------
 // Report viewer: let's keep "Page X of 17" in step with the scroll
 // --------------------------------------------------------------------------
-(function setUpReportViewer() {
-  const scroller = document.getElementById("report-scroll");
-  const label = document.getElementById("report-page");
+[["report-scroll", "report-page", "Page"], ["slides-scroll", "slides-page", "Slide"]].forEach(function setUpScrollViewer([scrollId, labelId, word]) {
+  const scroller = document.getElementById(scrollId);
+  const label = document.getElementById(labelId);
   if (!scroller || !label) return;
   const pageImgs = Array.from(scroller.querySelectorAll("img[data-page]"));
   function updatePageLabel() {
     const top = scroller.getBoundingClientRect().top + scroller.clientHeight * 0.35;
     let current = 1;
     for (const im of pageImgs) { if (im.getBoundingClientRect().top <= top) current = Number(im.dataset.page); }
-    label.textContent = "Page " + current + " of " + pageImgs.length;
+    label.textContent = word + " " + current + " of " + pageImgs.length;
   }
   scroller.addEventListener("scroll", updatePageLabel, { passive: true });
-})();
+});
 
 showTab(location.hash.slice(1) || "overview");
 </script>
