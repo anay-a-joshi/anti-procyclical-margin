@@ -1,0 +1,3 @@
+rule,forced_liquidation_pct,unnecessary_pct,trough_price
+naive,87.4913,57.8175,0.612214
+plimsoll,39.8475,28.53,0.621184

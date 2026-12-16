@@ -1,0 +1,34 @@
+{
+  "old_price": 3000.0,
+  "new_price": 2550.0,
+  "passes": [
+    {
+      "margin_calls": 4,
+      "auctions": 0,
+      "bids": 0,
+      "cures": 0
+    },
+    {
+      "margin_calls": 0,
+      "auctions": 4,
+      "bids": 0,
+      "cures": 0
+    },
+    {
+      "margin_calls": 0,
+      "auctions": 0,
+      "bids": 4,
+      "cures": 0
+    }
+  ],
+  "plimsoll_states": [
+    "Healthy",
+    "Healthy",
+    "Healthy",
+    "Healthy",
+    "Healthy",
+    "Healthy",
+    "Closed",
+    "Closed"
+  ]
+}

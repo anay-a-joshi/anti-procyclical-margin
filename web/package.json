@@ -1,0 +1,22 @@
+{
+  "name": "plimsoll-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PLIMSOLL wallet-connected dashboard (MGT 4074, Anay A. Joshi)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "sync": "node scripts/sync-contracts.mjs"
+  },
+  "dependencies": {
+    "next": "15.1.6",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "viem": "2.22.17"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.7",
+    "@types/react": "19.0.7",
+    "typescript": "5.7.3"
+  }
+}

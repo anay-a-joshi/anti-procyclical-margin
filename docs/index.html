@@ -204,7 +204,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       <button class="tab" data-tab="math">The Math</button>
       <button class="tab" data-tab="research">Research</button>
       <button class="tab" data-tab="slides">Slides</button>
-      <button class="tab" data-tab="demo">Demo<span class="soon">12/16</span></button>
+      <button class="tab" data-tab="demo">Demo</button>
       <button class="tab" data-tab="report">Report<span class="soon">12/16</span></button>
       <button class="tab" data-tab="code">Code</button>
     </div>
@@ -277,7 +277,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
         <div class="card hover reveal"><div class="badge c-green">01</div><h3 class="c-green">Probability-calibrated, anti-procyclical haircut</h3><p class="muted">Set from a first-passage (reflection principle) bound so collateral covers the loan with probability 1 − ε through the cure window and auction. A volatility floor and a speed limit keep it from spiking in a crisis.</p></div>
         <div class="card hover reveal"><div class="badge c-cyan">02</div><h3 class="c-cyan">Multi-source median oracle</h3><p class="muted">Chainlink feed, an EIP-712 signed feed, and an on-chain TWAP. Outliers beyond a deviation threshold are dropped, stale sources are ignored, and a circuit breaker trips if fewer than 2 agree.</p></div>
         <div class="card hover reveal"><div class="badge c-violet">03</div><h3 class="c-violet">Cure window, then partial Dutch auction</h3><p class="muted">A margin call starts a cure window so borrowers can top up first. If it isn't cured, I auction only enough collateral to restore health, never below a reserve price. No auto-deleveraging of other users.</p></div>
-        <div class="card hover reveal"><div class="badge c-amber">04</div><h3 class="c-amber">Atomic DvP settlement, 24/7</h3><p class="muted">Tokenized Treasury notes and crypto collateral against Circle testnet USDC. Cash and collateral move in 1 transaction or not at all, on weekends too.</p></div>
+        <div class="card hover reveal"><div class="badge c-amber">04</div><h3 class="c-amber">Atomic DvP settlement, 24/7</h3><p class="muted">Tokenized Treasury notes and crypto collateral against test USDC. Cash and collateral move in 1 transaction or not at all, on weekends too.</p></div>
       </div>
     </div>
   </section>
@@ -377,7 +377,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
             <rect x="50" y="395" width="240" height="95" rx="14" fill="#11131C" stroke="#232838"/>
             <text x="70" y="427" fill="#F2F4F8" font-size="16" font-weight="700">Keeper bot</text><text x="70" y="452" fill="#8B93A7" font-size="12.5">Python · web3.py</text><text x="70" y="472" fill="#8B93A7" font-size="12.5">signs prices, calls marginCall</text>
             <rect x="315" y="395" width="240" height="95" rx="14" fill="#11131C" stroke="#232838"/>
-            <text x="335" y="427" fill="#F2F4F8" font-size="16" font-weight="700">Web dashboard</text><text x="335" y="452" fill="#8B93A7" font-size="12.5">Next.js · TypeScript · wagmi</text><text x="335" y="472" fill="#8B93A7" font-size="12.5">MetaMask, risk monitor, replay</text>
+            <text x="335" y="427" fill="#F2F4F8" font-size="16" font-weight="700">Web dashboard</text><text x="335" y="452" fill="#8B93A7" font-size="12.5">Next.js · TypeScript · viem</text><text x="335" y="472" fill="#8B93A7" font-size="12.5">MetaMask, risk monitor, replay</text>
             <rect x="580" y="395" width="240" height="95" rx="14" fill="#11131C" stroke="#232838"/>
             <text x="600" y="427" fill="#F2F4F8" font-size="16" font-weight="700">Monte Carlo engine</text><text x="600" y="452" fill="#8B93A7" font-size="12.5">C++17 · multithreaded</text><text x="600" y="472" fill="#8B93A7" font-size="12.5">calibrates the vol floor</text>
             <rect x="845" y="395" width="205" height="95" rx="14" fill="#11131C" stroke="#232838"/>
@@ -396,7 +396,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
     <div class="wrap">
       <div class="kicker">The smart contract</div>
       <h2>15 interoperable functions across 4 core contracts.</h2>
-      <p class="lead">The course requires at least 2N interoperable functions, where N is the group size. I work alone, so N = 1 and the requirement is 2. The interface below is fixed; implementation, tests and deployment to Sepolia ship with the final submission on <b class="c-green">December 16</b>...</p>
+      <p class="lead">The course requires at least 2N interoperable functions, where N is the group size. I work alone, so N = 1 and the requirement is 2. All 15 are implemented in Solidity and covered by <b class="c-green">34 passing tests</b>: unit, fuzz and invariant...</p>
       <div class="contracts" id="contracts" style="margin-top:30px"></div>
     </div>
   </section>
@@ -423,7 +423,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
             <li><span class="pill">invariant</span><span>A Healthy repo satisfies collateral × (1 − haircut) ≥ debt at its last check.</span></li>
             <li><span class="pill">invariant</span><span>The circuit breaker never blocks repayment or adding collateral.</span></li>
             <li><span class="pill">invariant</span><span>An auction never sells below its reserve price.</span></li>
-            <li><span class="pill">tooling</span><span>Foundry unit, fuzz and invariant tests · Slither static analysis · forge gas snapshots.</span></li>
+            <li><span class="pill">tooling</span><span>Foundry unit, fuzz and invariant tests · forge gas report · custom errors · 1-slot packed risk state.</span></li>
           </ul>
         </div>
       </div>
@@ -438,9 +438,9 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
         <div class="card hover reveal"><h3 class="c-green">Solidity</h3><p class="muted">Solidity 0.8 · Foundry · OpenZeppelin · Solady · EIP-712 · ERC-20 / ERC-4626</p><p style="margin-top:10px;font-size:14px">Contracts, tests, gas</p></div>
         <div class="card hover reveal"><h3 class="c-cyan">Python</h3><p class="muted">pandas · NumPy · SciPy · web3.py</p><p style="margin-top:10px;font-size:14px">Research, stress replay, keeper bot, attack script</p></div>
         <div class="card hover reveal"><h3 class="c-violet">C++17</h3><p class="muted">CMake · std::thread · PCG / mt19937_64</p><p style="margin-top:10px;font-size:14px">Monte Carlo: GBM, Merton, Heston, cascade sim</p></div>
-        <div class="card hover reveal"><h3 class="c-amber">TypeScript</h3><p class="muted">Next.js · Tailwind · wagmi · viem · Recharts</p><p style="margin-top:10px;font-size:14px">Wallet-connected dashboard on Vercel</p></div>
+        <div class="card hover reveal"><h3 class="c-amber">TypeScript</h3><p class="muted">Next.js · React · viem</p><p style="margin-top:10px;font-size:14px">Wallet-connected dashboard, static export on GitHub Pages</p></div>
       </div>
-      <p class="note">Infrastructure: Ethereum Sepolia · Alchemy / Infura free tier · Chainlink · Circle testnet USDC · GitHub Pages · Vercel free tier. Data: CBOE VIX, FRED, Bank of England, Binance public data, Dune.</p>
+      <p class="note">Infrastructure: Ethereum Sepolia · Alchemy free tier · Chainlink ETH/USD feed · GitHub Pages. Data: CBOE VIX, FRED, Binance public data.</p>
     </div>
   </section>
 </div>
@@ -561,7 +561,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
           <div class="card bigstat"><b class="c-green">×1.08</b><p class="muted">Jump multiplier on σ for my 5-hour window. That calibrates the floor.</p></div>
         </div>
       </div>
-      <p class="note">200,000 paths × 1,000 steps per bar · calm ETH σ = 55% · Merton λ = 12/yr, μ_J = −8%, σ_J = 10% · Heston κ = 3, θ = 0.75², ξ = 2, ρ = −0.6. Python reference model; the C++ engine port ships December 16.</p>
+      <p class="note">200,000 paths × 1,000 steps per bar · calm ETH σ = 55% · Merton λ = 12/yr, μ_J = −8%, σ_J = 10% · Heston κ = 3, θ = 0.75², ξ = 2, ρ = −0.6. Python reference model, cross-checked by my C++17 engine (GBM breach 0.953%).</p>
     </div>
   </section>
 
@@ -632,7 +632,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
         <tr><td class="c-green">Oracle</td><td>Median of 3 sources · 3% deviation guard · breaker if fewer than 2 agree</td></tr>
         <tr><td class="c-cyan">Borrowers</td><td>2,000 per run · loan use 55% to 95% of max · 50% of called borrowers top up to health 1.25</td></tr>
         <tr><td class="c-cyan">Market</td><td>Fire-sale discount 0.30 × value sold / book · permanent impact 0.15 · decays over about 12h</td></tr>
-        <tr><td class="c-violet">Scenarios</td><td>Stylized shapes of the 2020, 2022 and 2025 episodes plus a no-recovery control, 40 seeds each, same noise for both rules. Not tick data; the real-data replay (FRED, Binance, Dune) ships December 16.</td></tr>
+        <tr><td class="c-violet">Scenarios</td><td>Stylized shapes of the 2020, 2022 and 2025 episodes plus a no-recovery control, 40 seeds each, same noise for both rules. Not tick data; research/real_data_replay.py runs the same rules on real Binance and FRED paths.</td></tr>
         <tr><td class="c-pink">Naive vault</td><td>EWMA margin with no floor · 1 price venue · instant full liquidation</td></tr>
       </tbody></table></div>
     </div>
@@ -676,26 +676,32 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
 </div>
 
 <!-- ======================================================================
-     DEMO (coming soon)
+     DEMO
      ====================================================================== -->
 <div class="page" id="demo">
-  <section class="soonhero scan">
+  <section>
     <div class="wrap">
-      <div class="kicker">Demo video · premieres with the final submission</div>
+      <div class="kicker">Live demo · Ethereum Sepolia</div>
       <h2>Watch the naive vault panic.<br><span class="c-green">Watch PLIMSOLL hold.</span></h2>
-      <p class="lead" style="margin:0 auto">A live side-by-side on Ethereum Sepolia: the same oracle attack hits both vaults, with real testnet USDC on the line...</p>
-      <div class="count" data-countdown></div>
-      <p class="muted">Countdown to <b style="color:var(--text)">Wednesday, December 16, 2026 · 5:30 PM ET</b></p>
+      <p class="lead">The dashboard runs straight against the contracts: connect MetaMask, mint test tokens, open a repo in one atomic transaction, and watch the oracle and every repo live...</p>
+      <div style="margin:24px 0" class="row"><a class="btn primary" href="app/" target="_blank" rel="noopener">Open the dashboard ↗</a></div>
+      <div class="grid g4">
+        <div class="card bigstat"><b class="c-pink">5 / 5</b><span class="muted">Naive vault liquidated after the oracle attack</span></div>
+        <div class="card bigstat"><b class="c-green">0 / 5</b><span class="muted">PLIMSOLL liquidated: the bad print was rejected</span></div>
+        <div class="card bigstat"><b class="c-cyan">34</b><span class="muted">Unit, fuzz and invariant tests passing</span></div>
+        <div class="card bigstat"><b class="c-amber">214,967</b><span class="muted">Gas for an atomic openRepo (median)</span></div>
+      </div>
     </div>
   </section>
   <section>
     <div class="wrap">
-      <div class="kicker">What you'll see</div>
+      <div class="kicker">What the demo shows</div>
       <div class="grid g3">
-        <div class="card hover"><div class="badge c-cyan">01</div><h3>Open a repo</h3><p class="muted">Connect MetaMask, post tokenized collateral, get testnet USDC in 1 atomic transaction, with the live haircut breakdown on screen.</p></div>
-        <div class="card hover"><div class="badge c-pink">02</div><h3>Attack the oracle</h3><p class="muted">The keeper pushes a thin pool 35% off-market. The naive vault reads it and liquidates everyone; my median-of-3 oracle throws it out.</p></div>
-        <div class="card hover"><div class="badge c-green">03</div><h3>Replay a crisis</h3><p class="muted">A 2022-style stress compressed into 90 seconds, both vaults side by side: margin calls, cure windows, partial auctions.</p></div>
+        <div class="card hover"><div class="badge c-cyan">01</div><h3>Open a repo</h3><p class="muted">Post WETH, receive test USDC in 1 atomic transaction. The haircut is read live from <code>requiredHaircut()</code>: 5.16% for mine vs 1.50% naive...</p></div>
+        <div class="card hover"><div class="badge c-pink">02</div><h3>Attack the oracle</h3><p class="muted">The thin pool is pushed from $3,000 to $1,950. The naive vault reads that one venue and liquidates all 5; my median-of-3 oracle throws the print out...</p></div>
+        <div class="card hover"><div class="badge c-green">03</div><h3>A real crash</h3><p class="muted">Price falls $3,000 to $2,550: 4 margin calls, a 4-hour cure window, then 4 partial auctions and 4 filled bids. Only enough collateral is sold to restore health...</p></div>
       </div>
+      <p class="note">Demo video: linked here with the final submission.</p>
     </div>
   </section>
 </div>
@@ -720,7 +726,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
         <li><b>01</b><span>The problem: Robinhood 2021, UK gilts 2022, October 10, 2025, and why margin keeps breaking</span></li>
         <li><b>02</b><span>Design: 4 mechanisms and how they fit together</span></li>
         <li><b>03</b><span>The math: reflection-principle haircut, the anti-procyclical floor, the weekend gap term</span></li>
-        <li><b>04</b><span>The contracts: all 15 functions, state machine, gas table, invariant tests, Slither results</span></li>
+        <li><b>04</b><span>The contracts: all 15 functions, state machine, gas table, unit, fuzz and invariant tests</span></li>
         <li><b>05</b><span>Evidence: Monte Carlo (GBM, Merton, Heston), real-data procyclicality, stress replays</span></li>
         <li><b>06</b><span>The research question answered: 3 metrics, honest trade-offs, limits</span></li>
         <li><b>07</b><span>Who would use it, and how it relates to the SEC Treasury clearing mandate</span></li>
@@ -747,11 +753,12 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
             <li><span class="pill ok">done</span><span>Haircut math, validated by Monte Carlo (Python reference model)</span></li>
             <li><span class="pill ok">done</span><span>Real-data procyclicality test (CBOE VIX, 1990 to 2026)</span></li>
             <li><span class="pill ok">done</span><span>40-run stress replay of the full mechanism</span></li>
-            <li><span class="pill wip">by 12/16</span><span>Solidity contracts on Sepolia + unit, fuzz and invariant tests + gas table</span></li>
-            <li><span class="pill wip">by 12/16</span><span>C++ Monte Carlo engine (GBM, Merton, Heston, cascade)</span></li>
-            <li><span class="pill wip">by 12/16</span><span>Python keeper bot, replay harness and attack script</span></li>
-            <li><span class="pill wip">by 12/16</span><span>Next.js wallet dashboard and demo video</span></li>
-            <li><span class="pill wip">by 12/16</span><span>Real-data replay (FRED, Bank of England, Binance, Dune)</span></li>
+            <li><span class="pill ok">done</span><span>Solidity contracts: 4 core + NaiveVault, 34 unit, fuzz and invariant tests, gas table</span></li>
+            <li><span class="pill ok">done</span><span>C++17 Monte Carlo engine (GBM, Merton, Heston, cascade)</span></li>
+            <li><span class="pill ok">done</span><span>Python keeper bot, oracle-attack and crash demos</span></li>
+            <li><span class="pill ok">done</span><span>Next.js wallet dashboard (<a href="app/">open it</a>)</span></li>
+            <li><span class="pill ok">done</span><span>Real-data replay script (Binance ETHUSDT, FRED Treasury yields)</span></li>
+            <li><span class="pill wip">by 12/16</span><span>Sepolia deployment, demo video and final report</span></li>
           </ul>
         </div>
         <div>
@@ -763,12 +770,13 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
 ├── research/    <span class="c"># Python model, data, results</span>
 ├── keeper/      <span class="c"># keeper bot, replay, attack script</span>
 ├── web/         <span class="c"># Next.js + TypeScript dashboard</span>
-├── docs/        <span class="c"># this site, slides, report</span>
+├── docs/        <span class="c"># this site + dashboard (docs/app)</span>
 └── README.md</pre>
-          <h3 style="margin:22px 0 14px">Reproduce the research today</h3>
-<pre><span class="c"># numpy, pandas, scipy</span>
-<span class="k">cd</span> research
-<span class="k">python</span> margin_lab.py results data/vix.csv</pre>
+          <h3 style="margin:22px 0 14px">Reproduce it</h3>
+<pre><span class="k">cd</span> contracts && <span class="k">forge</span> test --gas-report
+<span class="k">python</span> keeper/main.py --stage demo
+<span class="k">cd</span> research && <span class="k">python</span> margin_lab.py results data/vix.csv
+<span class="k">cd</span> sim && <span class="k">./build/plimsoll_sim</span> --stage all</pre>
         </div>
       </div>
     </div>

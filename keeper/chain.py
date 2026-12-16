@@ -1,0 +1,101 @@
+# ==========================================================================
+# Name: Anay A. Joshi
+# Date: December 15, 2026
+# Course: MGT 4074 Fintech & Crypto Tokens (Prof. Pauline Liang), Final Project
+# File: chain.py
+# So, this is the thin layer between Python and the contracts: it loads the
+# deployed addresses and ABIs, and sends signed transactions.
+# ==========================================================================
+
+import json
+from pathlib import Path
+
+from eth_account import Account
+from web3 import Web3
+from web3.contract import Contract
+
+from config import KeeperSettings, PROJECT_ROOT
+
+CONTRACT_ABI_NAMES = {
+    "usdc": "MockUSDC",
+    "weth": "MockWETH",
+    "ktnote": "KTNote",
+    "ethFeed": "MockAggregator",
+    "tnoteFeed": "MockAggregator",
+    "ethPool": "ThinPool",
+    "tnotePool": "ThinPool",
+    "oracle": "PlimsollOracle",
+    "margin": "PlimsollMargin",
+    "engine": "PlimsollEngine",
+    "liquidator": "PlimsollLiquidator",
+    "naiveVault": "NaiveVault",
+}
+
+WAD = 10**18
+USDC_UNIT = 10**6
+
+
+def export_abis(abi_folder: Path) -> int:
+    # Let's copy just the ABIs out of Foundry's build folder, so the keeper doesn't need forge
+    abi_folder.mkdir(parents=True, exist_ok=True)
+    exported_count = 0
+    for contract_name in sorted(set(CONTRACT_ABI_NAMES.values())):
+        matches = list((PROJECT_ROOT / "contracts" / "out").glob(f"{contract_name}.sol/{contract_name}.json"))
+        if not matches:
+            raise SystemExit(f"Oops! Build artifact for {contract_name} not found; run forge build first")
+        artifact = json.loads(matches[0].read_text())
+        (abi_folder / f"{contract_name}.json").write_text(json.dumps(artifact["abi"], indent=1))
+        exported_count += 1
+    return exported_count
+
+
+class PlimsollChain:
+    """Connection to one deployment of PLIMSOLL (Anvil or Sepolia)."""
+
+    def __init__(self, settings: KeeperSettings):
+        self.settings = settings
+        self.web3_client = Web3(Web3.HTTPProvider(settings.rpc_url, request_kwargs={"timeout": 60}))
+        if not self.web3_client.is_connected():
+            raise SystemExit(f"Oops! Cannot reach the RPC at {settings.rpc_url}")
+        if not settings.deployment_file.exists():
+            raise SystemExit(f"Oops! No deployment file at {settings.deployment_file}; deploy first")
+        self.addresses = json.loads(settings.deployment_file.read_text())
+        self.contracts: dict[str, Contract] = {}
+        for label, abi_name in CONTRACT_ABI_NAMES.items():
+            abi = json.loads((settings.abi_folder / f"{abi_name}.json").read_text())
+            self.contracts[label] = self.web3_client.eth.contract(
+                address=Web3.to_checksum_address(self.addresses[label]), abi=abi
+            )
+        self.deployer_account = Account.from_key(settings.deployer_key)
+        self.keeper_account = Account.from_key(settings.keeper_key)
+
+    def __getitem__(self, label: str) -> Contract:
+        return self.contracts[label]
+
+    def now(self) -> int:
+        return self.web3_client.eth.get_block("latest")["timestamp"]
+
+    def send(self, contract_call, account=None, gas_cushion: float = 1.25):
+        # Now I will build, sign and send one transaction, then wait for its receipt
+        signer = account or self.deployer_account
+        transaction = contract_call.build_transaction(
+            {
+                "from": signer.address,
+                "nonce": self.web3_client.eth.get_transaction_count(signer.address, "pending"),
+                "chainId": self.settings.chain_id,
+            }
+        )
+        transaction["gas"] = int(self.web3_client.eth.estimate_gas(transaction) * gas_cushion)
+        signed_transaction = signer.sign_transaction(transaction)
+        tx_hash = self.web3_client.eth.send_raw_transaction(signed_transaction.raw_transaction)
+        receipt = self.web3_client.eth.wait_for_transaction_receipt(tx_hash, timeout=300)
+        if receipt["status"] != 1:
+            raise RuntimeError(f"Oops! Transaction failed: {tx_hash.hex()}")
+        return receipt
+
+    def advance_time(self, seconds: int) -> None:
+        # So, on Anvil we can fast-forward the clock; on Sepolia we simply have to wait
+        if not self.settings.is_local:
+            raise RuntimeError("Oops! Time travel only works on a local Anvil chain")
+        self.web3_client.provider.make_request("evm_increaseTime", [seconds])
+        self.web3_client.provider.make_request("evm_mine", [])

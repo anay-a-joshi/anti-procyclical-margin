@@ -8,4 +8,4 @@ Static site for GitHub Pages. No build step.
 
 Tabs are linkable: `#overview`, `#system`, `#math`, `#research`, `#slides`, `#demo`, `#report`, `#code`.
 Every chart number is embedded from the research model's results (research/results/*.csv).
-`index.template.html` is the same page with a `__DATA__` placeholder, for regenerating it after new results.
+The wallet dashboard lives in `app/` (built from `web/`).

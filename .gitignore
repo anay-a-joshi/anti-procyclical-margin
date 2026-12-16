@@ -5,3 +5,11 @@ cache/
 build/
 __pycache__/
 .DS_Store
+.next/
+contracts/out/
+contracts/broadcast/*/31337/
+keeper/runs/*_local.json.bak
+research/data/raw/
+web/public/abi/
+web/public/deployments/
+web/public/runs/

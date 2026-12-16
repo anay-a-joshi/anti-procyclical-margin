@@ -1,0 +1,593 @@
+[
+ {
+  "type": "constructor",
+  "inputs": [
+   {
+    "name": "initialOwner",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "oracleAddress",
+    "type": "address",
+    "internalType": "contract IPlimsollOracle"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "auctionCushionWad",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "cushionWad",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "auctionSecsOf",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "cureWindowOf",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "isWeekendClosed",
+  "inputs": [
+   {
+    "name": "nowTs",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "pure"
+ },
+ {
+  "type": "function",
+  "name": "lastPriceOf",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "naiveHaircut",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "haircutWad",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "oracle",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "contract IPlimsollOracle"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "owner",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "renounceOwnership",
+  "inputs": [],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "requiredHaircut",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "nowTs",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "haircutWad",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "logHaircutWad",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "sigmaEffWad",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "windowSecs",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "gapVarianceWad",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "riskParamsOf",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "zWad",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "sigmaFloorWad",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "maxDailyRiseWad",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "ewmaLambdaWad",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "cureWindowSecs",
+    "type": "uint32",
+    "internalType": "uint32"
+   },
+   {
+    "name": "auctionSecs",
+    "type": "uint32",
+    "internalType": "uint32"
+   },
+   {
+    "name": "liquidityWaitSecs",
+    "type": "uint32",
+    "internalType": "uint32"
+   },
+   {
+    "name": "minUpdateIntervalSecs",
+    "type": "uint32",
+    "internalType": "uint32"
+   },
+   {
+    "name": "gapVarianceWad",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "naiveWindowSecs",
+    "type": "uint32",
+    "internalType": "uint32"
+   },
+   {
+    "name": "closedOnWeekends",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "riskStateOf",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "ewmaVarianceWad",
+    "type": "uint112",
+    "internalType": "uint112"
+   },
+   {
+    "name": "sigmaEffWad",
+    "type": "uint96",
+    "internalType": "uint96"
+   },
+   {
+    "name": "lastUpdate",
+    "type": "uint40",
+    "internalType": "uint40"
+   },
+   {
+    "name": "initialized",
+    "type": "uint8",
+    "internalType": "uint8"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "setRiskParams",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "newParams",
+    "type": "tuple",
+    "internalType": "struct PlimsollMargin.RiskParams",
+    "components": [
+     {
+      "name": "zWad",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "sigmaFloorWad",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "maxDailyRiseWad",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "ewmaLambdaWad",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "cureWindowSecs",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "auctionSecs",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "liquidityWaitSecs",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "minUpdateIntervalSecs",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "gapVarianceWad",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "naiveWindowSecs",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "closedOnWeekends",
+      "type": "bool",
+      "internalType": "bool"
+     }
+    ]
+   },
+   {
+    "name": "initialSigmaWad",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "transferOwnership",
+  "inputs": [
+   {
+    "name": "newOwner",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "updateVol",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "sigmaEffWad",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "event",
+  "name": "OwnershipTransferred",
+  "inputs": [
+   {
+    "name": "previousOwner",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "newOwner",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "RiskParamsSet",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "params",
+    "type": "tuple",
+    "indexed": false,
+    "internalType": "struct PlimsollMargin.RiskParams",
+    "components": [
+     {
+      "name": "zWad",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "sigmaFloorWad",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "maxDailyRiseWad",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "ewmaLambdaWad",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "cureWindowSecs",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "auctionSecs",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "liquidityWaitSecs",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "minUpdateIntervalSecs",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "gapVarianceWad",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "naiveWindowSecs",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "closedOnWeekends",
+      "type": "bool",
+      "internalType": "bool"
+     }
+    ]
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "VolUpdated",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "sigmaEwmaWad",
+    "type": "uint256",
+    "indexed": false,
+    "internalType": "uint256"
+   },
+   {
+    "name": "sigmaEffWad",
+    "type": "uint256",
+    "indexed": false,
+    "internalType": "uint256"
+   },
+   {
+    "name": "priceWad",
+    "type": "uint256",
+    "indexed": false,
+    "internalType": "uint256"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "error",
+  "name": "BadParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "OwnableInvalidOwner",
+  "inputs": [
+   {
+    "name": "owner",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "OwnableUnauthorizedAccount",
+  "inputs": [
+   {
+    "name": "account",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "UnknownAsset",
+  "inputs": [
+   {
+    "name": "asset",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "UpdateTooSoon",
+  "inputs": []
+ }
+]
