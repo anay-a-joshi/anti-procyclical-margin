@@ -8,6 +8,9 @@ A transparent, crash-resistant margin and settlement engine for 24/7 tokenized m
 
 <p align="center">
   <a href="https://anay-a-joshi.github.io/anti-procyclical-margin/">Project site</a> ·
+  <a href="https://anay-a-joshi.github.io/anti-procyclical-margin/app/">Live dashboard</a> ·
+  <a href="PLIMSOLL_Report_Anay_Joshi.pdf">Report (PDF)</a> ·
+  <a href="#proof-screenshots">Screenshots</a> ·
   <a href="https://anay-a-joshi.github.io/anti-procyclical-margin/#slides">Slides</a> ·
   <a href="https://anay-a-joshi.github.io/anti-procyclical-margin/#research">Results</a> ·
   <a href="https://anay-a-joshi.github.io/anti-procyclical-margin/#system">The 15 functions</a>
@@ -28,11 +31,22 @@ A transparent, crash-resistant margin and settlement engine for 24/7 tokenized m
 
 ---
 
-**Course:** MGT 4074 Fintech & Crypto Tokens, Georgia Tech Scheller College of Business, Fall 2026
-**Instructor:** Prof. Pauline Liang
-**Author:** Anay A. Joshi, Georgia Tech (individual project, approved by Prof. Liang)
-**Track:** Option 1, build a smart contract, with a supporting empirical analysis
-**Presented:** December 7, 2026 · **Final submission:** December 16, 2026
+<table align="center">
+  <tr><td><b>Author</b></td><td><b>Anay Abhijit Joshi</b> · individual project, approved by Prof. Liang</td></tr>
+  <tr><td><b>Course</b></td><td>MGT 4074 Fintech &amp; Crypto Tokens · Georgia Tech Scheller College of Business · Fall 2026</td></tr>
+  <tr><td><b>Instructor</b></td><td>Prof. Pauline Liang</td></tr>
+  <tr><td><b>Track</b></td><td>Option 1: a smart contract, with a supporting empirical analysis</td></tr>
+  <tr><td><b>Timeline</b></td><td>Presented December 7, 2026 · Final submission December 16, 2026</td></tr>
+</table>
+
+<table align="center">
+  <tr>
+    <td align="center"><b>5 / 5 → 0 / 5</b><br><sub>borrowers liquidated in the live Sepolia oracle attack, naive vs. PLIMSOLL</sub></td>
+    <td align="center"><b>53.6% → 33.5%</b><br><sub>unnecessary liquidations on real October 2025 ETH prices</sub></td>
+    <td align="center"><b>30 + 4</b><br><sub>unit and fuzz tests + invariants, all passing</sub></td>
+    <td align="center"><b>0.000216 ETH</b><br><sub>to deploy all 11 contracts, verified on Etherscan</sub></td>
+  </tr>
+</table>
 
 ---
 
@@ -164,7 +178,7 @@ P( min over t ≤ T of [ln S_t − ln S_0] ≤ −h ) = 2Φ( −h / (σ√T) ) =
 
 - **ε = 1%**, so z = 2.576
 - **T** = cure window + auction + time until the collateral can be sold (4h + 1h for ETH)
-- **σ_floor** = long-run volatility × a Monte Carlo jump multiplier (1.076 for a 5-hour window) = 0.8608, so the ETH haircut is 5.16%
+- **σ_floor** = long-run volatility (80%) × a Monte Carlo jump multiplier for the 5-hour window: 1.077 from my Python engine, so the deployed floor is 0.8614 and the ETH haircut is 5.16% (my independent C++ engine gets 1.074, within 0.3%)
 - **Weekends:** trading-time variance plus an explicit gap term, h² = z²(σ²·T_trading + σ²_gap). Crypto trades 24/7, so for ETH calendar time is trading time.
 - **Insolvency guard:** the auction starts early once collateral value < debt × e^(z·σ·√(auction time))
 
@@ -175,7 +189,7 @@ P( min over t ≤ T of [ln S_t − ln S_0] ≤ −h ) = 2Φ( −h / (σ√T) ) =
 All seeded and reproducible. Every number below comes from a CSV or JSON file in this repo.
 
 **1. Monte Carlo (Python reference + C++17 engine, 200,000 paths)**
-- GBM breach rate 0.953% vs. a 1% target: the closed form is right.
+- GBM breach rate 0.958% (C++, 200,000 paths) vs. a 1% target: the closed form is right.
 - With crash-style Merton jumps, √T scaling under-covers on long windows (4.7% over a 64-hour weekend). This sets the floor and motivates the weekend gap term.
 
 **2. Real data (CBOE VIX, 1990 to 2026, equity collateral)**
@@ -202,19 +216,84 @@ Honest limits: the speed limit caps a 5-day rise at 1.61× by design; slow-build
 
 Borrowing cost: opening haircut 5.16% vs. 1.50% for crypto and 0.67% vs. 0.16% for tokenized T-notes.
 
-**4. On-chain demo (same deploy script, local chain)**
-- Oracle attack: thin pool pushed from $3,000 to $1,950. **Naive vault liquidated 5 of 5. PLIMSOLL: 0 of 5**; the bad print was rejected because the other 2 sources agreed.
-- Real crash ($3,000 → $2,550): 4 margin calls, then 4 partial auctions only after the cure window, then 4 bids filled.
+**4. Live oracle attack on Ethereum Sepolia**
 
-**5. C++ cascade model (simplified, no insolvency guard):** unnecessary liquidations 57.8% naive vs. 28.5% mine.
+5 identical repos in each vault (1 tWETH each, 80% to 92% of my limit), then the thin pool pushed 35% down, from $1,404.63 to $910.03. PLIMSOLL's oracle saw Chainlink ($1,404.63) and the signed feed ($1,409.41) agree, rejected the pool, and kept every repo healthy:
 
-**My answer: mostly yes.** Unnecessary liquidations fall in all 4 scenarios (and in 155 of 160 runs). Lender losses are lower or within 1 bp in 3 of 4. A fast, one-way 2020-style crash costs lenders about 14 bps more, which is the measured price of a cure window.
+| Pair | Naive health | Naive | PLIMSOLL health | PLIMSOLL |
+|---|---|---|---|---|
+| 1 | 0.841 | Liquidated | 1.252 | Healthy |
+| 2 | 0.811 | Liquidated | 1.207 | Healthy |
+| 3 | 0.782 | Liquidated | 1.165 | Healthy |
+| 4 | 0.756 | Liquidated | 1.126 | Healthy |
+| 5 | 0.731 | Liquidated | 1.089 | Healthy |
+
+**Naive vault liquidated 5 of 5. PLIMSOLL: 0 of 5.** Every number was read from the chain; the result file is [`keeper/runs/side_by_side_sepolia.json`](keeper/runs/side_by_side_sepolia.json). On a local chain the same scripts also ran a real crash ($3,000 → $2,550): 4 margin calls, then 4 partial auctions only after the cure window, then 4 bids filled.
+
+**5. C++ cascade model (simplified, no insolvency guard):** unnecessary liquidations 58.2% naive vs. 28.6% mine.
+
+**6. Real price paths (Binance ETHUSDT 15-minute candles, FRED 10-year Treasury yield)**
+
+| Real episode | Worst move | Unnecessary liquidations, naive → mine | Lender loss, naive → mine | Opening haircut, naive → mine |
+|---|---|---|---|---|
+| ETH, March 2020 COVID crash | -56.7% | 3.6% → 10.2% | 343.4 → 516.0 bps | 3.48% → 7.62% |
+| ETH, October 2025 crash week | -23.3% | 53.6% → 33.5% | 36.7 → 23.1 bps | 1.49% → 5.16% |
+| 10-yr Treasury, March 2020 | 0.0% | 0.0% → 0.0% | 0.0 → 0.0 bps | 0.26% → 0.74% |
+| 10-yr Treasury, 2022 rates shock | -9.7% | 10.3% → 7.9% | 10.1 → 4.5 bps | 0.18% → 0.67% |
+
+Treasury margin jump over 5 days on the real yield path: 1.70× → 1.57× (2020) and 1.65× → 1.51× (2022), reaching the same peak a few days later.
+
+On real data my rule wins on both goals in the October 2025 crash week and the 2022 Treasury shock. March 2020 put no stress on T-note collateral (yields fell, so prices rose). **It loses in the March 2020 ETH crash**: the price fell 57% and ended the week 45% down, so nearly everyone had to be liquidated anyway, and the cure window let the price fall further before the auction. It also shows more "unnecessary" liquidations there, because my borrowers start with bigger cushions, so more of them would have been solvent by the end of the week.
+
+**My answer: mostly yes.** My system reduces unnecessary liquidations when stress is a false alarm or a manipulation, without raising lender losses: the live Sepolia attack (5 of 5 vs. 0 of 5), the real October 2025 ETH week, the real 2022 Treasury shock, and all 4 stylized scenarios (155 of 160 runs). It costs lenders more in a fast crash that never recovers (stylized scenario A: about 14 bps; real March 2020 ETH: 516 vs. 343 bps), and it charges a higher opening haircut in calm markets.
 
 **What the replay taught me:** my first design (a fixed 4-hour cure window) lost lenders 142 bps in scenario A. The fix uses the same formula: the cure window may spend only its own slice of the haircut, and once the cushion shrinks to what the 1-hour auction needs, the auction starts early. Losses fell to 15 bps.
 
-**Real price paths:** `research/real_data_replay.py` replays both rules on real Binance ETHUSDT 15-minute candles (Mar 2020, Oct 2025) and FRED 10-year Treasury yields (2020, 2022). See [Reproduce](#reproduce-everything).
+Scenarios A to D are stylized shapes of each episode; result 6 is the real-data check. Market-impact and cure parameters are assumptions, listed on the [Research page](https://anay-a-joshi.github.io/anti-procyclical-margin/#research).
 
-Scenarios A to D are stylized shapes of each episode, not tick data. Market-impact and cure parameters are assumptions, listed on the [Research page](https://anay-a-joshi.github.io/anti-procyclical-margin/#research).
+---
+
+## Proof (screenshots)
+
+Every number in this README was produced by the code in this repo. Here is the evidence, straight from my terminal and browser. All 19 are in [`screenshots/`](screenshots/).
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/17_dashboard_side_by_side_live_attack.png" alt="Live attack result"><br><sub><b>Live on Sepolia:</b> naive vault liquidated 5 of 5, PLIMSOLL 0 of 5</sub></td>
+    <td width="50%"><img src="screenshots/18_dashboard_risk_monitor_after_attack.png" alt="Risk monitor"><br><sub><b>Risk Monitor after the attack:</b> PLIMSOLL repos healthy, naive repos closed</sub></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/15_dashboard_borrow_repo_6_opened.png" alt="Borrow from MetaMask"><br><sub><b>Atomic DvP from MetaMask:</b> repo 6 opened, 1,201.13 tUSDC against 1 tWETH</sub></td>
+    <td><img src="screenshots/16_etherscan_plimsoll_engine_verified.png" alt="Etherscan verified"><br><sub><b>Etherscan:</b> source code verified, exact match</sub></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/01_contracts_forge_test_unit_and_fuzz.png" alt="forge test"><br><sub><b>forge test:</b> 30 unit and fuzz tests passing</sub></td>
+    <td><img src="screenshots/02_contracts_forge_test_invariants.png" alt="invariants"><br><sub><b>4 invariants</b> over 2,560 random calls, 0 reverts</sub></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/04_cpp_monte_carlo_floor_and_cascade.png" alt="C++ Monte Carlo"><br><sub><b>C++17 Monte Carlo:</b> GBM, Merton, Heston; floor calibration; cascade</sub></td>
+    <td><img src="screenshots/06_python_real_data_replay_binance_fred.png" alt="Real data replay"><br><sub><b>Python real-data replay</b> on Binance and FRED price paths</sub><br><br><img src="screenshots/05_python_keeper_status_on_sepolia.png" alt="Keeper status"><br><sub><b>Python keeper</b> reading the live system on Sepolia</sub></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/14_sepolia_deploy_8_total_cost_and_verification.png" alt="Deploy total"><br><sub><b>Deploy:</b> 55 transactions for 0.000216 ETH, then Etherscan verification</sub></td>
+    <td><img src="screenshots/03_cpp_engine_unit_tests.png" alt="C++ unit tests"><br><sub><b>C++ unit tests:</b> 4 of 4 passing</sub><br><br><img src="screenshots/19_dashboard_oracle_watch.png" alt="Oracle Watch"><br><sub><b>Oracle Watch:</b> 3 sources, the median and the live haircut breakdown</sub></td>
+  </tr>
+</table>
+
+---
+
+## How this project maps to the rubric
+
+| Rubric item | Evidence |
+|---|---|
+| **Pressing need** (10) | Robinhood 2021, UK gilts 2022, October 10, 2025; about $351B/day of tokenized repo already on-chain |
+| **Strengths of blockchain** (10) | A public margin rule anyone can verify on Etherscan, atomic 24/7 DvP, permissionless liquidation, a median-of-3 oracle |
+| **Sound economics** (10) | Borrowers trade a higher haircut for a cure window and partial liquidation; lenders are paid first with a reserve behind them; keepers are permissionless; honest real-data results including March 2020 |
+| **Runs smoothly** (15) | Deployed and verified on Sepolia, live oracle attack, a repo opened from MetaMask, keeper and dashboard working end to end |
+| **Code does what it says** (15) | 30 unit and fuzz tests + 4 invariants; Python and C++ engines agree with the closed form |
+| **Low gas** (10) | O(1) functions, 1-slot risk state, custom errors; `openRepo` ≈ 215k gas; the whole deploy cost 0.000216 ETH |
+| **Presented attractively** (10) | PLIMSOLL name and logo, [project site](https://anay-a-joshi.github.io/anti-procyclical-margin/), [live dashboard](https://anay-a-joshi.github.io/anti-procyclical-margin/app/), slides, demo video |
+| **Files match the presentation** (10) | The same slides ([`Presentation Slides/`](Presentation%20Slides/)), the same 15 functions, the same results; everything is in this repo |
 
 ---
 
@@ -230,12 +309,32 @@ Scenarios A to D are stylized shapes of each episode, not tick data. Market-impa
 | C++ Monte Carlo engine (GBM, Merton, Heston, cascade) | ✅ Done |
 | Python keeper bot, oracle-attack and crash scripts | ✅ Done |
 | Next.js wallet dashboard ([live](https://anay-a-joshi.github.io/anti-procyclical-margin/app/)) | ✅ Done |
-| Real-data replay script (Binance + FRED) | ✅ Done |
-| Sepolia deployment, demo video and final report PDF | Final step |
+| Real-data replay on Binance + FRED price paths | ✅ Done |
+| Deployed and verified on Ethereum Sepolia, live oracle-attack demo | ✅ Done |
+| Final report ([PDF](PLIMSOLL_Report_Anay_Joshi.pdf)) | ✅ Done |
+| Demo video | ✅ Submitted on Canvas |
+| Every result captured in [screenshots](screenshots/) | ✅ Done |
 
 ### Deployed contracts (Ethereum Sepolia)
 
-Addresses are written by the deploy script to [`contracts/deployments/11155111.json`](contracts/deployments/11155111.json) and verified on Etherscan.
+All contracts are verified on Etherscan (exact source match). The full deploy was 55 transactions, 98,690,148 gas, **0.000216 ETH**. Addresses are also in [`contracts/deployments/11155111.json`](contracts/deployments/11155111.json).
+
+| Contract | Address |
+|---|---|
+| PlimsollEngine | [`0xeB808643199A68B7f552B9478D9f66278A2c6df1`](https://sepolia.etherscan.io/address/0xeB808643199A68B7f552B9478D9f66278A2c6df1#code) |
+| PlimsollMargin | [`0x11834C2e9a04962315476D5398EAD0aE4B683178`](https://sepolia.etherscan.io/address/0x11834C2e9a04962315476D5398EAD0aE4B683178#code) |
+| PlimsollOracle | [`0xdEfA1b36376231624B2C01b9f52AEbC64A3F4147`](https://sepolia.etherscan.io/address/0xdEfA1b36376231624B2C01b9f52AEbC64A3F4147#code) |
+| PlimsollLiquidator | [`0x46d76F40d1Ead9764f4B7B193C6706Ab4412dA3b`](https://sepolia.etherscan.io/address/0x46d76F40d1Ead9764f4B7B193C6706Ab4412dA3b#code) |
+| NaiveVault | [`0x5118c3498A8F21f60B9334C554754fDE1FF2fF2F`](https://sepolia.etherscan.io/address/0x5118c3498A8F21f60B9334C554754fDE1FF2fF2F#code) |
+| ThinPool (tWETH) | [`0x45628AA1F069F61BB2c6402680927236219cc685`](https://sepolia.etherscan.io/address/0x45628AA1F069F61BB2c6402680927236219cc685#code) |
+| ThinPool (kTNOTE) | [`0x81e5a5D3008A4fD90B7A6322ce791B203540673F`](https://sepolia.etherscan.io/address/0x81e5a5D3008A4fD90B7A6322ce791B203540673F#code) |
+| MockUSDC (tUSDC) | [`0xeAC35E2fEF12a8a2E2E55CaC244475D0308fc412`](https://sepolia.etherscan.io/address/0xeAC35E2fEF12a8a2E2E55CaC244475D0308fc412#code) |
+| MockWETH (tWETH) | [`0x1FbEBDEB1F231d8273612017410D076991915D35`](https://sepolia.etherscan.io/address/0x1FbEBDEB1F231d8273612017410D076991915D35#code) |
+| KTNote (kTNOTE) | [`0x541b684ed6de4C551119D327350990A1686035D2`](https://sepolia.etherscan.io/address/0x541b684ed6de4C551119D327350990A1686035D2#code) |
+| MockAggregator (T-note feed) | [`0x5a087DAa0C2eDAA0b0f6d0FA7E0572Db60ade680`](https://sepolia.etherscan.io/address/0x5a087DAa0C2eDAA0b0f6d0FA7E0572Db60ade680#code) |
+| Chainlink ETH/USD (existing feed) | [`0x694AA1769357215DE4FAC081bf1f309aDC325306`](https://sepolia.etherscan.io/address/0x694AA1769357215DE4FAC081bf1f309aDC325306#code) |
+
+**Try it:** open the [live dashboard](https://anay-a-joshi.github.io/anti-procyclical-margin/app/) in Chrome with MetaMask on Sepolia, click **Get test tokens**, then **Open repo**. (MetaMask's site scanner flags this brand-new github.io page; the contracts are verified and hold only test tokens, so use a testnet-only account.)
 
 ---
 
@@ -249,7 +348,9 @@ anti-procyclical-margin/
 ├── research/    # Python reference model, VIX data, stress replay, real-data replay (Binance + FRED)
 ├── web/         # Next.js + TypeScript + viem wallet dashboard (static export into docs/app)
 ├── docs/        # GitHub Pages site (8 tabs) + dashboard at docs/app
-└── Presentation Slides/   # the slides I presented on Dec 7
+├── Presentation Slides/   # the slides I presented on Dec 7
+├── screenshots/           # 19 screenshots: tests, C++ and Python runs, the Sepolia deploy, Etherscan, the dashboard
+└── PLIMSOLL_Report_Anay_Joshi.pdf    # the final report (17 pages)
 ```
 
 ## Reproduce everything

@@ -13,3 +13,6 @@ research/data/raw/
 web/public/abi/
 web/public/deployments/
 web/public/runs/
+*.recovery.lock
+sim/plimsoll_sim
+sim/plimsoll_sim_tests

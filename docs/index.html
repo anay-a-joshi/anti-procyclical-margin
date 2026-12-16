@@ -205,7 +205,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       <button class="tab" data-tab="research">Research</button>
       <button class="tab" data-tab="slides">Slides</button>
       <button class="tab" data-tab="demo">Demo</button>
-      <button class="tab" data-tab="report">Report<span class="soon">12/16</span></button>
+      <button class="tab" data-tab="report">Report</button>
       <button class="tab" data-tab="code">Code</button>
     </div>
     <a class="gh" href="https://github.com/anay-a-joshi/anti-procyclical-margin" target="_blank" rel="noopener">GitHub ↗</a>
@@ -626,6 +626,17 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
 
   <section>
     <div class="wrap">
+      <div class="kicker">Real price paths · Binance and FRED</div>
+      <h2>On what actually happened, it mostly holds. <span class="c-pink">Not always.</span></h2>
+      <p class="lead">Same 2 rules, real Binance ETHUSDT 15-minute candles (768 per crash week) and the real FRED 10-year Treasury yield turned into a duration-7 T-note price. Naive → mine...</p>
+      <div class="card tablewrap" style="margin-top:20px;padding:10px 16px"><table><thead><tr><th>Real episode</th><th>Worst move</th><th>Unnecessary liquidations</th><th>Lender loss</th><th>Opening haircut</th></tr></thead><tbody>
+        <tr><td class="c-pink">ETH, Mar 2020 COVID crash</td><td>-56.7%</td><td>3.6% → 10.2%</td><td>343.4 → 516.0 bps</td><td>3.48% → 7.62%</td></tr><tr><td class="c-green">ETH, Oct 2025 crash week</td><td>-23.3%</td><td>53.6% → 33.5%</td><td>36.7 → 23.1 bps</td><td>1.49% → 5.16%</td></tr><tr><td class="">10-yr Treasury, Mar 2020</td><td>0.0%</td><td>0.0% → 0.0%</td><td>0.0 → 0.0 bps</td><td>0.26% → 0.74%</td></tr><tr><td class="c-green">10-yr Treasury, 2022 shock</td><td>-9.7%</td><td>10.3% → 7.9%</td><td>10.1 → 4.5 bps</td><td>0.18% → 0.67%</td></tr>
+      </tbody></table></div>
+      <p class="note">I win on both goals in the October 2025 week and the 2022 Treasury shock. I lose in the March 2020 ETH crash: a 57% fall that never came back, where the cure window let the price fall further before the auction. That is the honest cost of giving borrowers time...</p>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
       <div class="kicker">Assumptions</div>
       <h2>Every number, and where it comes from.</h2>
       <div class="card tablewrap" style="margin-top:20px;padding:10px 16px"><table><tbody>
@@ -685,12 +696,12 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       <div class="kicker">Live demo · Ethereum Sepolia</div>
       <h2>Watch the naive vault panic.<br><span class="c-green">Watch PLIMSOLL hold.</span></h2>
       <p class="lead">The dashboard runs straight against the contracts: connect MetaMask, mint test tokens, open a repo in one atomic transaction, and watch the oracle and every repo live...</p>
-      <div style="margin:24px 0" class="row"><a class="btn primary" href="app/" target="_blank" rel="noopener">Open the dashboard ↗</a></div>
+      <div style="margin:24px 0" class="row"><a class="btn primary" href="app/" target="_blank" rel="noopener">Open the dashboard ↗</a> <a class="btn" href="https://sepolia.etherscan.io/address/0xeB808643199A68B7f552B9478D9f66278A2c6df1#code" target="_blank" rel="noopener">Verified contracts on Etherscan ↗</a></div>
       <div class="grid g4">
-        <div class="card bigstat"><b class="c-pink">5 / 5</b><span class="muted">Naive vault liquidated after the oracle attack</span></div>
+        <div class="card bigstat"><b class="c-pink">5 / 5</b><span class="muted">Naive vault liquidated after the live oracle attack on Sepolia</span></div>
         <div class="card bigstat"><b class="c-green">0 / 5</b><span class="muted">PLIMSOLL liquidated: the bad print was rejected</span></div>
         <div class="card bigstat"><b class="c-cyan">30 + 4</b><span class="muted">Unit and fuzz tests + invariants, all passing</span></div>
-        <div class="card bigstat"><b class="c-amber">214,967</b><span class="muted">Gas for an atomic openRepo (median)</span></div>
+        <div class="card bigstat"><b class="c-amber">0.000216 ETH</b><span class="muted">Gas for the whole deploy: 55 transactions, all contracts verified</span></div>
       </div>
     </div>
   </section>
@@ -699,10 +710,29 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       <div class="kicker">What the demo shows</div>
       <div class="grid g3">
         <div class="card hover"><div class="badge c-cyan">01</div><h3>Open a repo</h3><p class="muted">Post WETH, receive test USDC in 1 atomic transaction. The haircut is read live from <code>requiredHaircut()</code>: 5.16% for mine vs 1.50% naive...</p></div>
-        <div class="card hover"><div class="badge c-pink">02</div><h3>Attack the oracle</h3><p class="muted">The thin pool is pushed from $3,000 to $1,950. The naive vault reads that one venue and liquidates all 5; my median-of-3 oracle throws the print out...</p></div>
-        <div class="card hover"><div class="badge c-green">03</div><h3>A real crash</h3><p class="muted">Price falls $3,000 to $2,550: 4 margin calls, a 4-hour cure window, then 4 partial auctions and 4 filled bids. Only enough collateral is sold to restore health...</p></div>
+        <div class="card hover"><div class="badge c-pink">02</div><h3>Attack the oracle</h3><p class="muted">Live on Sepolia, the thin pool was pushed from $1,404.63 to $910.03. The naive vault read that one venue and liquidated all 5 (health 0.73 to 0.84); Chainlink and the signed feed agreed near $1,405, so my oracle threw the print out and every repo stayed healthy (1.09 to 1.25)...</p></div>
+        <div class="card hover"><div class="badge c-green">03</div><h3>A real crash</h3><p class="muted">On a local chain, price falls $3,000 to $2,550: 4 margin calls, a 4-hour cure window, then 4 partial auctions and 4 filled bids. Only enough collateral is sold to restore health...</p></div>
       </div>
-      <p class="note">Demo video: linked here with the final submission.</p>
+      <p class="note">Demo video: submitted on Canvas with the final files.</p>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <div class="kicker">Proof, not promises</div>
+      <h2>Every result, straight from my terminal and browser.</h2>
+      <p class="lead">Click any screenshot to open it full size. All 19 are in the <a href="https://github.com/anay-a-joshi/anti-procyclical-margin/tree/main/screenshots" target="_blank" rel="noopener">screenshots folder</a> of the repo...</p>
+      <div class="grid g2" style="margin-top:22px">
+        <a class="card hover" href="assets/proof/17_dashboard_side_by_side_live_attack.jpg" target="_blank" rel="noopener" style="display:block;padding:12px;text-decoration:none"><img src="assets/proof/17_dashboard_side_by_side_live_attack.jpg" alt="Live on Sepolia: naive vault 5 of 5 liquidated, PLIMSOLL 0 of 5" loading="lazy" style="width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:contain;background:#05060a"><p class="muted" style="margin-top:10px;font-size:14px">Live on Sepolia: naive vault 5 of 5 liquidated, PLIMSOLL 0 of 5</p></a>
+        <a class="card hover" href="assets/proof/18_dashboard_risk_monitor_after_attack.jpg" target="_blank" rel="noopener" style="display:block;padding:12px;text-decoration:none"><img src="assets/proof/18_dashboard_risk_monitor_after_attack.jpg" alt="Risk Monitor after the attack: PLIMSOLL repos healthy, naive repos closed" loading="lazy" style="width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:contain;background:#05060a"><p class="muted" style="margin-top:10px;font-size:14px">Risk Monitor after the attack: PLIMSOLL repos healthy, naive repos closed</p></a>
+        <a class="card hover" href="assets/proof/15_dashboard_borrow_repo_6_opened.jpg" target="_blank" rel="noopener" style="display:block;padding:12px;text-decoration:none"><img src="assets/proof/15_dashboard_borrow_repo_6_opened.jpg" alt="Atomic DvP from MetaMask: repo 6 opened, 1,201.13 tUSDC against 1 tWETH" loading="lazy" style="width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:contain;background:#05060a"><p class="muted" style="margin-top:10px;font-size:14px">Atomic DvP from MetaMask: repo 6 opened, 1,201.13 tUSDC against 1 tWETH</p></a>
+        <a class="card hover" href="assets/proof/16_etherscan_plimsoll_engine_verified.jpg" target="_blank" rel="noopener" style="display:block;padding:12px;text-decoration:none"><img src="assets/proof/16_etherscan_plimsoll_engine_verified.jpg" alt="Etherscan: source code verified, exact match" loading="lazy" style="width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:contain;background:#05060a"><p class="muted" style="margin-top:10px;font-size:14px">Etherscan: source code verified, exact match</p></a>
+        <a class="card hover" href="assets/proof/01_contracts_forge_test_unit_and_fuzz.jpg" target="_blank" rel="noopener" style="display:block;padding:12px;text-decoration:none"><img src="assets/proof/01_contracts_forge_test_unit_and_fuzz.jpg" alt="forge test: 30 unit and fuzz tests passing" loading="lazy" style="width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:contain;background:#05060a"><p class="muted" style="margin-top:10px;font-size:14px">forge test: 30 unit and fuzz tests passing</p></a>
+        <a class="card hover" href="assets/proof/02_contracts_forge_test_invariants.jpg" target="_blank" rel="noopener" style="display:block;padding:12px;text-decoration:none"><img src="assets/proof/02_contracts_forge_test_invariants.jpg" alt="4 invariants over 2,560 random calls, 0 reverts" loading="lazy" style="width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:contain;background:#05060a"><p class="muted" style="margin-top:10px;font-size:14px">4 invariants over 2,560 random calls, 0 reverts</p></a>
+        <a class="card hover" href="assets/proof/04_cpp_monte_carlo_floor_and_cascade.jpg" target="_blank" rel="noopener" style="display:block;padding:12px;text-decoration:none"><img src="assets/proof/04_cpp_monte_carlo_floor_and_cascade.jpg" alt="C++17 Monte Carlo: GBM, Merton, Heston, floor and cascade" loading="lazy" style="width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:contain;background:#05060a"><p class="muted" style="margin-top:10px;font-size:14px">C++17 Monte Carlo: GBM, Merton, Heston, floor and cascade</p></a>
+        <a class="card hover" href="assets/proof/06_python_real_data_replay_binance_fred.jpg" target="_blank" rel="noopener" style="display:block;padding:12px;text-decoration:none"><img src="assets/proof/06_python_real_data_replay_binance_fred.jpg" alt="Python real-data replay on Binance and FRED paths" loading="lazy" style="width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:contain;background:#05060a"><p class="muted" style="margin-top:10px;font-size:14px">Python real-data replay on Binance and FRED paths</p></a>
+        <a class="card hover" href="assets/proof/05_python_keeper_status_on_sepolia.jpg" target="_blank" rel="noopener" style="display:block;padding:12px;text-decoration:none"><img src="assets/proof/05_python_keeper_status_on_sepolia.jpg" alt="Python keeper reading the live system on Sepolia" loading="lazy" style="width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:contain;background:#05060a"><p class="muted" style="margin-top:10px;font-size:14px">Python keeper reading the live system on Sepolia</p></a>
+        <a class="card hover" href="assets/proof/14_sepolia_deploy_8_total_cost_and_verification.jpg" target="_blank" rel="noopener" style="display:block;padding:12px;text-decoration:none"><img src="assets/proof/14_sepolia_deploy_8_total_cost_and_verification.jpg" alt="Deploy: 55 transactions for 0.000216 ETH, then Etherscan verification" loading="lazy" style="width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:contain;background:#05060a"><p class="muted" style="margin-top:10px;font-size:14px">Deploy: 55 transactions for 0.000216 ETH, then Etherscan verification</p></a>
+      </div>
     </div>
   </section>
 </div>
@@ -713,11 +743,10 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
 <div class="page" id="report">
   <section class="soonhero scan">
     <div class="wrap">
-      <div class="kicker">Full write-up · dropping December 16</div>
+      <div class="kicker">Full write-up · 17 pages</div>
       <h2>Margin crises are driven by <span class="c-green">margin rules</span>, not just leverage.</h2>
-      <p class="lead" style="margin:0 auto">The complete report: derivations, contract design, every test, the gas table, and the real-data replay of 2020, 2022 and 2025...</p>
-      <div class="count" data-countdown></div>
-      <p class="muted">Countdown to <b style="color:var(--text)">Wednesday, December 16, 2026 · 5:30 PM ET</b></p>
+      <p class="lead" style="margin:0 auto">The complete report: derivations, contract design, every test, the gas table, the live Sepolia attack, and the real-data replay of 2020, 2022 and 2025...</p>
+      <div style="margin:26px 0" class="row" ><a class="btn primary" href="https://github.com/anay-a-joshi/anti-procyclical-margin/blob/main/PLIMSOLL_Report_Anay_Joshi.pdf" target="_blank" rel="noopener">Read the report (PDF) ↗</a></div>
     </div>
   </section>
   <section>
@@ -725,12 +754,12 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       <div class="kicker">Inside the report</div>
       <ul class="toc card">
         <li><b>01</b><span>The problem: Robinhood 2021, UK gilts 2022, October 10, 2025, and why margin keeps breaking</span></li>
-        <li><b>02</b><span>Design: 4 mechanisms and how they fit together</span></li>
-        <li><b>03</b><span>The math: reflection-principle haircut, the anti-procyclical floor, the weekend gap term</span></li>
-        <li><b>04</b><span>The contracts: all 15 functions, state machine, gas table, unit, fuzz and invariant tests</span></li>
-        <li><b>05</b><span>Evidence: Monte Carlo (GBM, Merton, Heston), real-data procyclicality, stress replays</span></li>
-        <li><b>06</b><span>The research question answered: 3 metrics, honest trade-offs, limits</span></li>
-        <li><b>07</b><span>Who would use it, and how it relates to the SEC Treasury clearing mandate</span></li>
+        <li><b>02</b><span>The research question and how I measure it: unnecessary liquidations, lender losses, borrowing cost</span></li>
+        <li><b>03</b><span>Design: 4 mechanisms and how they fit together</span></li>
+        <li><b>04</b><span>The math: reflection-principle haircut, the anti-procyclical floor, the weekend gap term</span></li>
+        <li><b>05</b><span>The contracts: all 15 functions, tests, gas table, and every address live on Sepolia</span></li>
+        <li><b>06</b><span>Evidence: Monte Carlo, VIX procyclicality, stress replays, real Binance and FRED paths, the live attack</span></li>
+        <li><b>07</b><span>The answer, mostly yes, with the honest cost and the limits</span></li>
       </ul>
     </div>
   </section>
@@ -758,8 +787,9 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
             <li><span class="pill ok">done</span><span>C++17 Monte Carlo engine (GBM, Merton, Heston, cascade)</span></li>
             <li><span class="pill ok">done</span><span>Python keeper bot, oracle-attack and crash demos</span></li>
             <li><span class="pill ok">done</span><span>Next.js wallet dashboard (<a href="app/">open it</a>)</span></li>
-            <li><span class="pill ok">done</span><span>Real-data replay script (Binance ETHUSDT, FRED Treasury yields)</span></li>
-            <li><span class="pill wip">by 12/16</span><span>Sepolia deployment, demo video and final report</span></li>
+            
+            <li><span class="pill ok">done</span><span>Deployed and verified on Ethereum Sepolia; live oracle-attack demo (5 of 5 vs 0 of 5)</span></li>
+            <li><span class="pill ok">done</span><span>Real-data replay run on Binance and FRED; final report (PDF)</span></li>
           </ul>
         </div>
         <div>
