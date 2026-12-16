@@ -119,7 +119,7 @@ contract MarginTest is PlimsollBase {
         assertLt(effAfter, effBefore * 1001 / 1000, "speed limit held");
     }
 
-    function test_WeekendGapRaisesTNoteHaircut() public {
+    function test_WeekendGapRaisesTNoteHaircut() public view {
         (uint256 weekdayHaircut,,,, uint256 weekdayGap) = margin.requiredHaircut(address(ktnote), block.timestamp);
         assertEq(weekdayGap, 0);
         uint256 saturdayNoon = block.timestamp + 3 days; // Wednesday -> Saturday

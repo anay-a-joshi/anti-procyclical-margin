@@ -125,16 +125,16 @@ The course requires at least 2N functions, where N is the group size. I work alo
 
 **Low-gas design:** every function is O(1) with no loops over users; per-asset risk state is packed into a single 256-bit slot; z is precomputed; custom errors instead of revert strings; events instead of a paid indexer.
 
-### Tests: 34 passing, 0 failing
+### Tests: 30 unit and fuzz tests + 4 invariants, all passing
 
 ```
 cd contracts && forge test
-Ran 6 test suites: 34 tests passed, 0 failed
+Ran 6 test suites: 31 tests passed, 0 failed   (the invariant suite counts as 1 test and checks 4 invariants)
 ```
 
-- **Unit tests** for every function in all 4 contracts, plus a side-by-side test against `NaiveVault`
+- **Unit tests** for every function in all 4 contracts, plus a side-by-side test against `NaiveVault`. Highlights: DvP is atomic; an under-margined repo cannot open; the circuit breaker blocks new repos but never repayment or top-ups; a shortfall is covered by the reserve, not other users
 - **Fuzz tests** (256 runs each): haircut monotone in volatility; an auction never sells below its reserve
-- **Invariants** (64 runs × depth 40, random open / top-up / repay / close / time jumps): escrow always equals the sum over open repos; a closed repo holds nothing; the circuit breaker never blocks repayment or top-ups; debt never goes negative
+- **Invariants** (64 runs × depth 40, random open / top-up / repay / close / time jumps): escrow always equals the sum over open repos; escrow always equals the engine's actual token balance; a closed repo holds nothing; an open repo always holds both collateral and debt
 
 ### Gas (median, from `forge test --gas-report`, full table in `contracts/gas-report.txt`)
 
@@ -226,7 +226,7 @@ Scenarios A to D are stylized shapes of each episode, not tick data. Market-impa
 | Haircut math and Monte Carlo validation (Python + C++17) | ✅ Done |
 | Real-data procyclicality test (VIX) | ✅ Done |
 | 40-run stress replay | ✅ Done |
-| Solidity contracts + 34 unit, fuzz and invariant tests + gas table | ✅ Done |
+| Solidity contracts + 30 unit and fuzz tests + 4 invariants + gas table | ✅ Done |
 | C++ Monte Carlo engine (GBM, Merton, Heston, cascade) | ✅ Done |
 | Python keeper bot, oracle-attack and crash scripts | ✅ Done |
 | Next.js wallet dashboard ([live](https://anay-a-joshi.github.io/anti-procyclical-margin/app/)) | ✅ Done |

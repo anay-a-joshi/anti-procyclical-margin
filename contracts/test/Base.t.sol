@@ -47,6 +47,9 @@ abstract contract PlimsollBase is Test {
         // Let's start on a Wednesday at noon UTC, far from any weekend gap
         vm.warp(1_765_368_000); // Wednesday, December 10, 2025, 12:00 UTC
         deployerAddr = vm.addr(DEPLOYER_KEY);
+        // So, Foundry auto-loads contracts/.env; I pin the local test key here so a real Sepolia key there never leaks into the tests
+        vm.setEnv("PRIVATE_KEY", vm.toString(bytes32(DEPLOYER_KEY)));
+        vm.setEnv("KEEPER_ADDRESS", vm.toString(deployerAddr));
         Deploy.Deployment memory d = new Deploy().run();
         usdc = d.usdc;
         weth = d.weth;

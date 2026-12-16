@@ -396,7 +396,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
     <div class="wrap">
       <div class="kicker">The smart contract</div>
       <h2>15 interoperable functions across 4 core contracts.</h2>
-      <p class="lead">The course requires at least 2N interoperable functions, where N is the group size. I work alone, so N = 1 and the requirement is 2. All 15 are implemented in Solidity and covered by <b class="c-green">34 passing tests</b>: unit, fuzz and invariant...</p>
+      <p class="lead">The course requires at least 2N interoperable functions, where N is the group size. I work alone, so N = 1 and the requirement is 2. All 15 are implemented in Solidity and covered by <b class="c-green">30 unit and fuzz tests plus 4 invariants</b>, all passing...</p>
       <div class="contracts" id="contracts" style="margin-top:30px"></div>
     </div>
   </section>
@@ -418,11 +418,12 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
           <div class="kicker">Safety</div>
           <h2>Invariants I will prove with tests.</h2>
           <ul class="check" style="margin-top:20px">
-            <li><span class="pill">invariant</span><span>Neither side of a repo ever holds both the cash and the collateral (atomic DvP).</span></li>
-            <li><span class="pill">invariant</span><span>Escrowed collateral always equals the sum over open repos.</span></li>
-            <li><span class="pill">invariant</span><span>A Healthy repo satisfies collateral × (1 − haircut) ≥ debt at its last check.</span></li>
-            <li><span class="pill">invariant</span><span>The circuit breaker never blocks repayment or adding collateral.</span></li>
-            <li><span class="pill">invariant</span><span>An auction never sells below its reserve price.</span></li>
+            <li><span class="pill">unit test</span><span>Neither side of a repo ever holds both the cash and the collateral (atomic DvP).</span></li>
+            <li><span class="pill">invariant</span><span>Escrowed collateral always equals the sum over open repos, and the engine's actual token balance.</span></li>
+            <li><span class="pill">unit test</span><span>A repo cannot open unless collateral × (1 − haircut) ≥ cash.</span></li>
+            <li><span class="pill">unit test</span><span>The circuit breaker never blocks repayment or adding collateral.</span></li>
+            <li><span class="pill">fuzz test</span><span>An auction never sells below its reserve price (256 random runs).</span></li>
+            <li><span class="pill">invariant</span><span>A closed repo holds nothing; an open repo always holds collateral and debt.</span></li>
             <li><span class="pill">tooling</span><span>Foundry unit, fuzz and invariant tests · forge gas report · custom errors · 1-slot packed risk state.</span></li>
           </ul>
         </div>
@@ -688,7 +689,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       <div class="grid g4">
         <div class="card bigstat"><b class="c-pink">5 / 5</b><span class="muted">Naive vault liquidated after the oracle attack</span></div>
         <div class="card bigstat"><b class="c-green">0 / 5</b><span class="muted">PLIMSOLL liquidated: the bad print was rejected</span></div>
-        <div class="card bigstat"><b class="c-cyan">34</b><span class="muted">Unit, fuzz and invariant tests passing</span></div>
+        <div class="card bigstat"><b class="c-cyan">30 + 4</b><span class="muted">Unit and fuzz tests + invariants, all passing</span></div>
         <div class="card bigstat"><b class="c-amber">214,967</b><span class="muted">Gas for an atomic openRepo (median)</span></div>
       </div>
     </div>
@@ -753,7 +754,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
             <li><span class="pill ok">done</span><span>Haircut math, validated by Monte Carlo (Python reference model)</span></li>
             <li><span class="pill ok">done</span><span>Real-data procyclicality test (CBOE VIX, 1990 to 2026)</span></li>
             <li><span class="pill ok">done</span><span>40-run stress replay of the full mechanism</span></li>
-            <li><span class="pill ok">done</span><span>Solidity contracts: 4 core + NaiveVault, 34 unit, fuzz and invariant tests, gas table</span></li>
+            <li><span class="pill ok">done</span><span>Solidity contracts: 4 core + NaiveVault, 30 unit and fuzz tests + 4 invariants, gas table</span></li>
             <li><span class="pill ok">done</span><span>C++17 Monte Carlo engine (GBM, Merton, Heston, cascade)</span></li>
             <li><span class="pill ok">done</span><span>Python keeper bot, oracle-attack and crash demos</span></li>
             <li><span class="pill ok">done</span><span>Next.js wallet dashboard (<a href="app/">open it</a>)</span></li>
