@@ -245,9 +245,11 @@ export default function DashboardPage() {
               <h2>Open a repo (atomic DvP)</h2>
               <p className="muted">Post test WETH as collateral and receive test USDC from the lender in one transaction. The haircut below is read live from <code>requiredHaircut()</code>.</p>
               <div className="row" style={{ marginTop: 12 }}>
-                <button className="btn" onClick={onFaucet} disabled={!account || busy}>Get test tokens</button>
+                <button className="btn" onClick={onFaucet} disabled={!account || busy} title={account ? "Mint 5 test WETH and 20,000 test USDC" : "Connect your wallet first (top right)"}>Get test tokens</button>
                 <span className="muted mono">WETH {formatWad(balances.weth, 3)} · USDC {formatUsdc(balances.usdc)}</span>
               </div>
+              {/* So, let's tell visitors why the buttons are grey until a wallet is connected */}
+              {!account && <div className="connect-note">Connect your wallet (top right, MetaMask on Sepolia) to activate Get test tokens and Open repo.</div>}
               <label>Collateral (WETH)</label>
               <input value={collateralInput} onChange={(event) => setCollateralInput(event.target.value)} />
               <label>Loan (USDC), leave empty for 90% of the maximum</label>
