@@ -1,0 +1,24 @@
+{
+  "binance": "https://data.binance.vision/data/spot/daily/klines/{symbol}/{interval}/{symbol}-{interval}-{day}.zip",
+  "fred": "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}",
+  "crypto_episodes": {
+    "ETH, COVID crash, March 2020": [
+      "2020-03-09",
+      7
+    ],
+    "ETH, crash week, October 2025": [
+      "2025-10-07",
+      7
+    ]
+  },
+  "treasury_episodes": {
+    "10y Treasury, dash for cash, March 2020": [
+      "2020-02-24",
+      "2020-04-30"
+    ],
+    "10y Treasury, rates shock, autumn 2022": [
+      "2022-08-15",
+      "2022-11-30"
+    ]
+  }
+}
