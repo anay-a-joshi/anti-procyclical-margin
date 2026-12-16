@@ -188,6 +188,11 @@ pre .k{color:var(--green)}pre .c{color:var(--muted)}pre .s{color:var(--amber)}
 footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted);font-size:14px;background:rgba(7,8,13,.85)}
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
+.vframe{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--border);background:#05060a;box-shadow:0 0 60px rgba(0,240,160,.12)}
+.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vposter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:linear-gradient(rgba(7,8,13,.72),rgba(7,8,13,.88)),url("assets/proof/17_dashboard_side_by_side_live_attack.jpg") center/cover}
+.vplay{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--green);box-shadow:0 0 40px rgba(0,240,160,.55)}
+.vplay::after{content:"";margin-left:6px;border-left:26px solid var(--bg);border-top:16px solid transparent;border-bottom:16px solid transparent}
 @media (prefers-reduced-motion: reduce){.ticker .run,.scan::after{animation:none}.reveal{opacity:1;transform:none}}
 </style>
 </head>
@@ -205,6 +210,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       <button class="tab" data-tab="research">Research</button>
       <button class="tab" data-tab="slides">Slides</button>
       <button class="tab" data-tab="demo">Demo</button>
+      <button class="tab" data-tab="video">Demo Video</button>
       <button class="tab" data-tab="report">Report</button>
       <button class="tab" data-tab="code">Code</button>
     </div>
@@ -227,6 +233,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
         <button class="btn primary" data-tab="research">See the results →</button>
         <button class="btn" data-tab="system">Explore the 15 functions</button>
         <button class="btn" data-tab="slides">View slides</button>
+        <button class="btn" data-tab="video">Watch the demo video</button>
       </div>
       <div class="stats">
         <div class="stat"><b class="c-green" data-count="15">15</b><span>interoperable functions across 4 core contracts</span></div>
@@ -713,7 +720,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
         <div class="card hover"><div class="badge c-pink">02</div><h3>Attack the oracle</h3><p class="muted">Live on Sepolia, the thin pool was pushed from $1,404.63 to $910.03. The naive vault read that one venue and liquidated all 5 (health 0.73 to 0.84); Chainlink and the signed feed agreed near $1,405, so my oracle threw the print out and every repo stayed healthy (1.09 to 1.25)...</p></div>
         <div class="card hover"><div class="badge c-green">03</div><h3>A real crash</h3><p class="muted">On a local chain, price falls $3,000 to $2,550: 4 margin calls, a 4-hour cure window, then 4 partial auctions and 4 filled bids. Only enough collateral is sold to restore health...</p></div>
       </div>
-      <p class="note">Demo video: submitted on Canvas with the final files.</p>
+      <div class="row" style="margin-top:22px"><a class="btn primary" href="#video" data-tab="video">Watch the demo video →</a></div>
     </div>
   </section>
   <section>
@@ -732,6 +739,37 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
         <a class="card hover" href="assets/proof/06_python_real_data_replay_binance_fred.jpg" target="_blank" rel="noopener" style="display:block;padding:12px;text-decoration:none"><img src="assets/proof/06_python_real_data_replay_binance_fred.jpg" alt="Python real-data replay on Binance and FRED paths" loading="lazy" style="width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:contain;background:#05060a"><p class="muted" style="margin-top:10px;font-size:14px">Python real-data replay on Binance and FRED paths</p></a>
         <a class="card hover" href="assets/proof/05_python_keeper_status_on_sepolia.jpg" target="_blank" rel="noopener" style="display:block;padding:12px;text-decoration:none"><img src="assets/proof/05_python_keeper_status_on_sepolia.jpg" alt="Python keeper reading the live system on Sepolia" loading="lazy" style="width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:contain;background:#05060a"><p class="muted" style="margin-top:10px;font-size:14px">Python keeper reading the live system on Sepolia</p></a>
         <a class="card hover" href="assets/proof/14_sepolia_deploy_8_total_cost_and_verification.jpg" target="_blank" rel="noopener" style="display:block;padding:12px;text-decoration:none"><img src="assets/proof/14_sepolia_deploy_8_total_cost_and_verification.jpg" alt="Deploy: 55 transactions for 0.000216 ETH, then Etherscan verification" loading="lazy" style="width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:contain;background:#05060a"><p class="muted" style="margin-top:10px;font-size:14px">Deploy: 55 transactions for 0.000216 ETH, then Etherscan verification</p></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================================
+     DEMO VIDEO
+     So, to post the video, let's do now: paste the YouTube link into
+     data-youtube below (any form works: youtu.be/..., watch?v=..., or the ID).
+     Nothing else on the site needs to change.
+     ====================================================================== -->
+<div class="page" id="video">
+  <section>
+    <div class="wrap">
+      <div class="kicker">Demo video · Ethereum Sepolia</div>
+      <h2>See it run, <span class="c-green">end to end.</span></h2>
+      <p class="lead">The full system, live: the dashboard with MetaMask, an atomic repo, the oracle attack where the naive vault liquidates 5 of 5 and PLIMSOLL liquidates 0 of 5, and the verified contracts on Etherscan...</p>
+      <div class="vframe" id="video-player" data-youtube="" style="margin-top:26px">
+        <div class="vposter"><div class="vplay"></div><b style="font-family:var(--head);font-size:20px">PLIMSOLL: live demo on Ethereum Sepolia</b><span class="muted">Naive vault 5 of 5 liquidated · PLIMSOLL 0 of 5</span></div>
+      </div>
+      <div class="row" style="margin-top:22px"><a class="btn primary" id="video-yt" href="#video" target="_blank" rel="noopener" style="display:none">Watch on YouTube ↗</a> <a class="btn" href="app/" target="_blank" rel="noopener">Try the dashboard yourself ↗</a> <a class="btn" href="https://sepolia.etherscan.io/address/0xeB808643199A68B7f552B9478D9f66278A2c6df1#code" target="_blank" rel="noopener">Verified contracts ↗</a></div>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <div class="kicker">What you will see</div>
+      <div class="grid g4">
+        <div class="card hover"><div class="badge c-cyan">01</div><h3>The live system</h3><p class="muted">11 contracts verified on Etherscan, and the keeper reading all 3 oracle sources and the live 5.16% haircut...</p></div>
+        <div class="card hover"><div class="badge c-amber">02</div><h3>Open a repo</h3><p class="muted">MetaMask on Sepolia: mint test tokens, then post tWETH and receive tUSDC in 1 atomic transaction...</p></div>
+        <div class="card hover"><div class="badge c-pink">03</div><h3>Attack the oracle</h3><p class="muted">The thin pool is pushed 35% down. The naive vault reads it and liquidates 5 of 5; PLIMSOLL rejects the print and keeps 0 of 5 liquidated...</p></div>
+        <div class="card hover"><div class="badge c-green">04</div><h3>The evidence</h3><p class="muted">The Side by Side, Risk Monitor and Oracle Watch tabs, every number read straight from the chain...</p></div>
       </div>
     </div>
   </section>
@@ -1164,6 +1202,23 @@ tickCountdown(); setInterval(tickCountdown, 1000);
 
 // Let's open whichever tab the URL asks for
 renderMath();
+
+// --------------------------------------------------------------------------
+// Demo video: let's turn the YouTube link in data-youtube into an embed
+// --------------------------------------------------------------------------
+(function setUpDemoVideo() {
+  const holder = document.getElementById("video-player");
+  if (!holder) return;
+  const raw = (holder.dataset.youtube || "").trim();
+  const found = raw.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/) || raw.match(/^([\w-]{11})$/);
+  if (!found) return;
+  const clipId = found[1];
+  holder.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + clipId + '?rel=0" title="PLIMSOLL demo video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+  const ytButton = document.getElementById("video-yt");
+  ytButton.href = "https://www.youtube.com/watch?v=" + clipId;
+  ytButton.style.display = "";
+})();
+
 showTab(location.hash.slice(1) || "overview");
 </script>
 </body>

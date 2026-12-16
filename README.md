@@ -9,6 +9,7 @@ A transparent, crash-resistant margin and settlement engine for 24/7 tokenized m
 <p align="center">
   <a href="https://anay-a-joshi.github.io/anti-procyclical-margin/">Project site</a> ·
   <a href="https://anay-a-joshi.github.io/anti-procyclical-margin/app/">Live dashboard</a> ·
+  <a href="https://anay-a-joshi.github.io/anti-procyclical-margin/#video"><b>Demo video</b></a> ·
   <a href="PLIMSOLL_Report_Anay_Joshi.pdf">Report (PDF)</a> ·
   <a href="#proof-screenshots">Screenshots</a> ·
   <a href="https://anay-a-joshi.github.io/anti-procyclical-margin/#slides">Slides</a> ·
@@ -47,6 +48,8 @@ A transparent, crash-resistant margin and settlement engine for 24/7 tokenized m
     <td align="center"><b>0.000216 ETH</b><br><sub>to deploy all 11 contracts, verified on Etherscan</sub></td>
   </tr>
 </table>
+
+<p align="center"><a href="https://anay-a-joshi.github.io/anti-procyclical-margin/#video"><b>▶ Watch the demo video</b></a>: the live oracle attack on Sepolia, end to end.</p>
 
 ---
 
@@ -292,7 +295,7 @@ Every number in this README was produced by the code in this repo. Here is the e
 | **Runs smoothly** (15) | Deployed and verified on Sepolia, live oracle attack, a repo opened from MetaMask, keeper and dashboard working end to end |
 | **Code does what it says** (15) | 30 unit and fuzz tests + 4 invariants; Python and C++ engines agree with the closed form |
 | **Low gas** (10) | O(1) functions, 1-slot risk state, custom errors; `openRepo` ≈ 215k gas; the whole deploy cost 0.000216 ETH |
-| **Presented attractively** (10) | PLIMSOLL name and logo, [project site](https://anay-a-joshi.github.io/anti-procyclical-margin/), [live dashboard](https://anay-a-joshi.github.io/anti-procyclical-margin/app/), slides, demo video |
+| **Presented attractively** (10) | PLIMSOLL name and logo, [project site](https://anay-a-joshi.github.io/anti-procyclical-margin/), [live dashboard](https://anay-a-joshi.github.io/anti-procyclical-margin/app/), slides, [demo video](https://anay-a-joshi.github.io/anti-procyclical-margin/#video) |
 | **Files match the presentation** (10) | The same slides ([`Presentation Slides/`](Presentation%20Slides/)), the same 15 functions, the same results; everything is in this repo |
 
 ---
@@ -312,7 +315,7 @@ Every number in this README was produced by the code in this repo. Here is the e
 | Real-data replay on Binance + FRED price paths | ✅ Done |
 | Deployed and verified on Ethereum Sepolia, live oracle-attack demo | ✅ Done |
 | Final report ([PDF](PLIMSOLL_Report_Anay_Joshi.pdf)) | ✅ Done |
-| Demo video | ✅ Submitted on Canvas |
+| Demo video ([watch](https://anay-a-joshi.github.io/anti-procyclical-margin/#video)) | ✅ Done |
 | Every result captured in [screenshots](screenshots/) | ✅ Done |
 
 ### Deployed contracts (Ethereum Sepolia)
