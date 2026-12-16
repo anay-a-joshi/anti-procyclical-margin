@@ -44,7 +44,7 @@ A transparent, crash-resistant margin and settlement engine for 24/7 tokenized m
   <tr>
     <td align="center"><b>5 / 5 → 0 / 5</b><br><sub>borrowers liquidated in the live Sepolia oracle attack, naive vs. PLIMSOLL</sub></td>
     <td align="center"><b>53.6% → 33.5%</b><br><sub>unnecessary liquidations on real October 2025 ETH prices</sub></td>
-    <td align="center"><b>30 + 4</b><br><sub>unit and fuzz tests + invariants, all passing</sub></td>
+    <td align="center"><b>30 + 4</b><br><sub>unit and fuzz tests + invariants, all passing<br><i>(forge shows 31: the 4 invariants run as 1 suite)</i></sub></td>
     <td align="center"><b>0.000216 ETH</b><br><sub>to deploy all 11 contracts, verified on Etherscan</sub></td>
   </tr>
 </table>
