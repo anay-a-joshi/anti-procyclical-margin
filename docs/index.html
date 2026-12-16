@@ -36,12 +36,12 @@ main,header,footer{position:relative;z-index:2}
 
 /* Now the sticky glass nav with tabs */
 header{position:sticky;top:0;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(7,8,13,.72);border-bottom:1px solid var(--border);z-index:50}
-.nav{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:22px;padding:14px 24px}
+.nav{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:16px;padding:14px 24px}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;letter-spacing:.18em;font-size:17px;color:var(--text);white-space:nowrap}
 .brand img{width:30px;height:30px;filter:drop-shadow(0 0 8px rgba(0,240,160,.7))}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
 .tabs::-webkit-scrollbar{display:none}
-.tab{font-family:var(--head);font-weight:500;font-size:14.5px;color:var(--muted);padding:8px 14px;border-radius:999px;border:1px solid transparent;white-space:nowrap;cursor:pointer;background:none;transition:.2s}
+.tab{font-family:var(--head);font-weight:500;font-size:14.5px;color:var(--muted);padding:8px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap;cursor:pointer;background:none;transition:.2s}
 .tab:hover{color:var(--text);background:var(--surface)}
 .tab.active{color:var(--bg);background:var(--green);box-shadow:0 0 22px rgba(0,240,160,.45)}
 .tab .soon{font-size:10px;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(255,181,71,.15);color:var(--amber);border:1px solid rgba(255,181,71,.4)}
@@ -220,6 +220,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       <button class="tab" data-tab="video">Demo Video</button>
       <button class="tab" data-tab="report">Report</button>
       <button class="tab" data-tab="code">Code</button>
+      <a class="tab" href="app/" style="text-decoration:none;color:var(--green)">Dashboard ↗</a>
     </div>
     <a class="gh" href="https://github.com/anay-a-joshi/anti-procyclical-margin" target="_blank" rel="noopener">GitHub ↗</a>
   </nav>
@@ -763,7 +764,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;color:var(--muted)
       <div class="kicker">Demo video · Ethereum Sepolia</div>
       <h2>See it run, <span class="c-green">end to end.</span></h2>
       <p class="lead">The full system, live: the dashboard with MetaMask, an atomic repo, the oracle attack where the naive vault liquidates 5 of 5 and PLIMSOLL liquidates 0 of 5, and the verified contracts on Etherscan...</p>
-      <div class="vframe" id="video-player" data-youtube="PASTE_YOUR_YOUTUBE_LINK" style="margin-top:26px">
+      <div class="vframe" id="video-player" data-youtube="" style="margin-top:26px">
         <div class="vposter"><div class="vplay"></div><b style="font-family:var(--head);font-size:20px">PLIMSOLL: live demo on Ethereum Sepolia</b><span class="muted">Naive vault 5 of 5 liquidated · PLIMSOLL 0 of 5</span></div>
       </div>
       <div class="row" style="margin-top:22px"><a class="btn primary" id="video-yt" href="#video" target="_blank" rel="noopener" style="display:none">Watch on YouTube ↗</a> <a class="btn" href="app/" target="_blank" rel="noopener">Try the dashboard yourself ↗</a> <a class="btn" href="https://sepolia.etherscan.io/address/0xeB808643199A68B7f552B9478D9f66278A2c6df1#code" target="_blank" rel="noopener">Verified contracts ↗</a></div>

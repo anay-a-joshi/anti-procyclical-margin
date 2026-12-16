@@ -229,6 +229,8 @@ export default function DashboardPage() {
                 {{ borrow: "Borrow", risk: "Risk Monitor", oracle: "Oracle Watch", replay: "Side by Side" }[name]}
               </button>
             ))}
+            {/* So, let's give a way back to the project site from the dashboard */}
+            <a className="tab" href="https://anay-a-joshi.github.io/anti-procyclical-margin/" style={{ textDecoration: "none" }}>Project site ↗</a>
           </div>
           <span className="pill">{network.label}</span>
           {account ? <span className="pill ok mono">{account.slice(0, 6)}...{account.slice(-4)}</span> : <button className="btn primary" onClick={onConnect} disabled={busy}>Connect wallet</button>}
